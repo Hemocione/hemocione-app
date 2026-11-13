@@ -7,6 +7,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     globals: true,
+    // node:test suites live in tests/*.test.cjs and run with `yarn test`.
+    include: ['tests/unit/**/*.test.ts'],
   },
   resolve: {
     alias: {
