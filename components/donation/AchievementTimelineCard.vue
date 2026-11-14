@@ -48,7 +48,7 @@ const achievementText = computed(() => {
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: 1px solid var(--hemo-color-warn);
+  border: 1px solid var(--hemo-color-warn-strong);
   border-radius: 0.5rem;
   padding: 1rem;
   width: 100%;
