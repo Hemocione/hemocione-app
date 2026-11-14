@@ -29,8 +29,15 @@
   --el-color-main: var(--hemo-color-secondary) !important;
   --el-color-success: var(--hemo-color-success) !important;
   --el-color-warning: var(--hemo-color-warn) !important;
-  --el-color-danger: var(--hemo-color-warn) !important;
-  --el-color-info: var(--hemo-color-primary) !important;
+  --el-color-danger: var(--hemo-color-primary) !important;
+  --el-color-danger-light-3: #d0201d !important;
+  --el-color-danger-light-9: #fce8e7 !important;
+  --el-color-danger-dark-2: #8a0000 !important;
+  --el-color-error: var(--hemo-color-primary) !important;
+  --el-color-error-light-3: #d0201d !important;
+  --el-color-error-light-9: #fce8e7 !important;
+  --el-color-error-dark-2: #8a0000 !important;
+  --el-color-info: var(--black-80) !important;
   --el-color-text-primary: var(--hemo-color-text-primary) !important;
   --el-color-text-secondary: var(--hemo-color-text-secondary) !important;
   --el-border-color-light: var(--hemo-color-primary-dark) !important;
