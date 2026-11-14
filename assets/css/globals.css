@@ -136,13 +136,6 @@ a {
   text-decoration: none;
 }
 
-a:active,
-a:hover,
-a:visited {
-  -moz-outline-style: none;
-  outline-style: none;
-}
-
 :focus-visible {
   outline: 3px solid var(--hemo-color-focus);
   outline-offset: 2px;
