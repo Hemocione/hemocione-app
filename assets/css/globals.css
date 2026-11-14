@@ -101,7 +101,7 @@
 .el-textarea__inner,
 .el-select__input,
 .el-input-number input {
-  font-size: 16px;
+  font-size: 16px !important;
 }
 
 html,
