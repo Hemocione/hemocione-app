@@ -18,3 +18,8 @@
     transform: scale(0.5);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .logo {
+    animation: none !important;
+  }
+}
