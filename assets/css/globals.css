@@ -1,5 +1,6 @@
 :root {
   --hemo-color-primary: #bb0a08;
+  --hemo-color-focus: #0b57d0;
   --hemo-color-primary-dark: #8a0000;
   --hemo-color-primary-light: #ff6262;
   --hemo-color-secondary: #f2f2f2;
@@ -124,16 +125,20 @@ a {
 }
 
 a:active,
-a:focus,
 a:hover,
 a:visited {
-  outline: 0;
   -moz-outline-style: none;
   outline-style: none;
 }
 
-*:focus {
-  outline: 0 !important;
+:focus-visible {
+  outline: 3px solid var(--hemo-color-focus);
+  outline-offset: 2px;
+}
+
+header,
+.el-drawer__body {
+  --hemo-color-focus: #a8c7fa;
 }
 
 * {
