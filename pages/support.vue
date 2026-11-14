@@ -106,7 +106,7 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-button {
-  background-color: #25d366;
+  background-color: var(--hemo-color-success);
   color: white;
   border: none;
   border-radius: 8px;
@@ -121,7 +121,7 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-button:hover {
-  background-color: #128c7e;
+  background-color: var(--el-color-success-dark-2);
 }
 
 .whatsapp-button i {
