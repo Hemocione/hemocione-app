@@ -1,10 +1,13 @@
 :root {
   --hemo-color-primary: #bb0a08;
+  --hemo-color-focus: #0b57d0;
   --hemo-color-primary-dark: #8a0000;
   --hemo-color-primary-light: #ff6262;
   --hemo-color-secondary: #f2f2f2;
-  --hemo-color-success: #2ac769;
+  --hemo-color-success: #14713f;
   --hemo-color-warn: #f6a609;
+  --hemo-color-warn-text: #7a4f00;
+  --hemo-color-warn-strong: #a36800;
   --hemo-color-text-secondary: #25282b;
   --hemo-color-text-secondary-opaque: rgba(37, 40, 43, 0.2);
   --hemo-color-text-primary: #f2f2f2;
@@ -17,7 +20,7 @@
   --black-101: #000;
   --gray: #f3f2f1;
   --red: var(--hemo-color-primary);
-  --red-negative-darker: #e93c3c;
+  --red-negative-darker: #c62828;
   --red-very-light: #fff0f0;
   --red-dark: var(--hemo-color-primary-dark);
   --red-light: var(--hemo-color-primary-light);
@@ -27,9 +30,20 @@
   --el-color-primary: var(--hemo-color-primary) !important;
   --el-color-main: var(--hemo-color-secondary) !important;
   --el-color-success: var(--hemo-color-success) !important;
+  --el-color-success-light-3: #1b7f4a !important;
+  --el-color-success-light-9: #e3f4ea !important;
+  --el-color-success-dark-2: #0e5530 !important;
   --el-color-warning: var(--hemo-color-warn) !important;
-  --el-color-danger: var(--hemo-color-warn) !important;
-  --el-color-info: var(--hemo-color-primary) !important;
+  --el-color-warning-light-9: #fff4dc !important;
+  --el-color-danger: var(--hemo-color-primary) !important;
+  --el-color-danger-light-3: #d0201d !important;
+  --el-color-danger-light-9: #fce8e7 !important;
+  --el-color-danger-dark-2: #8a0000 !important;
+  --el-color-error: var(--hemo-color-primary) !important;
+  --el-color-error-light-3: #d0201d !important;
+  --el-color-error-light-9: #fce8e7 !important;
+  --el-color-error-dark-2: #8a0000 !important;
+  --el-color-info: var(--black-80) !important;
   --el-color-text-primary: var(--hemo-color-text-primary) !important;
   --el-color-text-secondary: var(--hemo-color-text-secondary) !important;
   --el-border-color-light: var(--hemo-color-primary-dark) !important;
@@ -62,14 +76,6 @@
   --history-vertical-line-width: 2px;
 }
 
-@font-face {
-  font-family: "Lato", monospace, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
-  src: url("https://fonts.googleapis.com/css2?family=Lato:wght@100;300;400;500;700;900&display=swap");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 400;
-}
 
 .el-tabs__header {
   margin: 0 !important;
@@ -89,6 +95,13 @@
 
 .el-button + .el-button {
   margin-left: 0 !important;
+}
+
+.el-input__inner,
+.el-textarea__inner,
+.el-select__input,
+.el-input-number input {
+  font-size: 16px !important;
 }
 
 html,
@@ -123,17 +136,14 @@ a {
   text-decoration: none;
 }
 
-a:active,
-a:focus,
-a:hover,
-a:visited {
-  outline: 0;
-  -moz-outline-style: none;
-  outline-style: none;
+:focus-visible {
+  outline: 3px solid var(--hemo-color-focus);
+  outline-offset: 2px;
 }
 
-*:focus {
-  outline: 0 !important;
+header,
+.el-drawer__body {
+  --hemo-color-focus: #a8c7fa;
 }
 
 * {

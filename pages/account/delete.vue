@@ -44,7 +44,9 @@
 
     <div class="button-container">
       <button @click="openWhatsApp" class="whatsapp-button">
-        <i class="fab fa-whatsapp"></i>
+        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
         <span>Contatar via WhatsApp</span>
       </button>
     </div>
@@ -142,7 +144,7 @@ const openWhatsApp = () => {
 }
 
 .whatsapp-button {
-  background-color: #25d366;
+  background-color: var(--hemo-color-success);
   color: white;
   border: none;
   border-radius: 8px;
@@ -152,11 +154,12 @@ const openWhatsApp = () => {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  flex-shrink: 0;
   transition: background-color 0.2s ease;
 }
 
 .whatsapp-button:hover {
-  background-color: #128c7e;
+  background-color: var(--el-color-success-dark-2);
 }
 
 .whatsapp-button i {
