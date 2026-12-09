@@ -1,6 +1,6 @@
 <template>
   <ElConfigProvider :locale="ptBr">
-    <HemocioneHeader class="header" v-show="userStore.loggedIn" size="10" />
+    <AppTopBar class="header" v-show="userStore.loggedIn" />
     <NuxtLayout v-if="userStore.loggedIn">
       <div id="iframe-page-wrapper" style="display: none" />
       <NuxtPage />

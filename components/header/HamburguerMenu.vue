@@ -1,5 +1,27 @@
 <template>
-  <img src="/icons/menu.svg" alt="Menu" @click="toggleDrawer" />
+  <button
+    ref="menuTrigger"
+    type="button"
+    class="menu-trigger"
+    aria-label="Abrir menu"
+    aria-haspopup="dialog"
+    :aria-expanded="drawer"
+    @click="toggleDrawer"
+  >
+    <svg
+      aria-hidden="true"
+      focusable="false"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
+      <path d="M4 7h16" />
+      <path d="M4 12h16" />
+      <path d="M4 17h16" />
+    </svg>
+  </button>
   <ElDrawer v-model="drawer" direction="rtl" size="300px">
     <div class="content">
       <NuxtLink
@@ -73,6 +95,26 @@ img {
   height: 2em;
 }
 
+.menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--toque);
+  height: var(--toque);
+  min-width: var(--toque);
+  padding: 0;
+  border: 0;
+  border-radius: var(--raio-campo);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.menu-trigger svg {
+  width: 24px;
+  height: 24px;
+}
+
 .content {
   width: 100%;
   height: 100%;
@@ -144,6 +186,7 @@ import pkg from "~/package.json";
 
 const drawer = ref(false);
 const confirmOutDialog = ref(false);
+const menuTrigger = ref<HTMLButtonElement | null>(null);
 const userStore = useUserStore();
 const { pendingDonations, rejectedDonations } = storeToRefs(userStore);
 
@@ -342,12 +385,16 @@ const handlePopState = (_event: Event) => {
   }
 };
 
-watch(drawer, (newValue) => {
+watch(drawer, async (newValue) => {
   if (newValue) {
     window.addEventListener("popstate", handlePopState);
     pushOverlayHistoryEntry("drawer");
   } else {
     window.removeEventListener("popstate", handlePopState);
+    // O drawer fecha por Esc, clique fora, destino ou popstate; o foco volta
+    // ao gatilho em todos os caminhos.
+    await nextTick();
+    menuTrigger.value?.focus();
   }
 });
 
