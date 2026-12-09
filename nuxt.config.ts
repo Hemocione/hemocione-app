@@ -56,6 +56,7 @@ export default defineNuxtConfig({
   ssr: false,
 
   css: [
+    "assets/css/tokens.css",
     "assets/css/globals.css",
     "assets/css/transitions.css",
     "assets/css/animations.css",
