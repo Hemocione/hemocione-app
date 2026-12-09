@@ -28,6 +28,10 @@ test("a barra de topo usa os tokens de cor", () => {
   assert.match(topBar, /border-bottom:\s*1px solid var\(--cor-divisor\)/);
 });
 
+test("a barra clara usa o anel de foco do tema", () => {
+  assert.match(topBar, /--hemo-color-focus:\s*var\(--cor-foco\)/);
+});
+
 test("o botao Voltar do embed nao usa o historico do navegador", () => {
   assert.match(topBar, /aria-label="Voltar"/);
   assert.match(topBar, /navigateTo\(/);

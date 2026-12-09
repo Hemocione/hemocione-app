@@ -47,6 +47,9 @@ const goBack = () => navigateTo(lastAppRoute.value);
 
 <style scoped>
 .app-top-bar {
+  /* O seletor global de header clareia o anel de foco para o drawer escuro.
+     Esta barra e clara, entao volta ao token de foco do tema. */
+  --hemo-color-focus: var(--cor-foco);
   box-sizing: border-box;
   height: 100%;
   width: 100%;
