@@ -44,3 +44,54 @@ export function nextLastAppRoute(
 ): string {
   return isEmbedRoute(to.meta) ? previous : to.fullPath;
 }
+
+// O afterEach do vue-router entrega a falha de navegação no terceiro
+// argumento. Navegação abortada ou que falhou não pode virar "última rota do
+// app": a rota nunca abriu, e o Voltar do embed levaria a uma tela inexistente.
+export function shouldRecordAppRoute(failure?: unknown | null): boolean {
+  return !failure;
+}
+
+export type BarItem = "inicio" | "doacoes" | "conquistas" | "conta";
+
+// Só as páginas de topo declaram `bottomBar: true`; qualquer outra rota fica
+// sem a barra, inclusive as novas.
+export function isBottomBarRoute(
+  meta?: { bottomBar?: unknown } | null
+): boolean {
+  return meta?.bottomBar === true;
+}
+
+const BAR_ITEM_PREFIXES: ReadonlyArray<readonly [prefix: string, item: BarItem]> = [
+  ["/donations", "doacoes"],
+  ["/achievements", "conquistas"],
+  ["/account", "conta"],
+];
+
+export function activeBarItem(path: string): BarItem | null {
+  if (path === "/") {
+    return "inicio";
+  }
+
+  for (const [prefix, item] of BAR_ITEM_PREFIXES) {
+    if (path === prefix || path.startsWith(`${prefix}/`)) {
+      return item;
+    }
+  }
+
+  return null;
+}
+
+export interface BarVisibilityInput {
+  meta?: { bottomBar?: unknown } | null;
+  loggedIn?: unknown;
+  keyboardOpen?: unknown;
+}
+
+export function barVisible({
+  meta,
+  loggedIn,
+  keyboardOpen,
+}: BarVisibilityInput): boolean {
+  return isBottomBarRoute(meta) && Boolean(loggedIn) && !keyboardOpen;
+}
