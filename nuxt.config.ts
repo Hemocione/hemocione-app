@@ -56,6 +56,7 @@ export default defineNuxtConfig({
   ssr: false,
 
   css: [
+    "assets/css/tokens.css",
     "assets/css/globals.css",
     "assets/css/transitions.css",
     "assets/css/animations.css",
@@ -72,9 +73,10 @@ export default defineNuxtConfig({
 
   googleFonts: {
     families: {
-      Lato: [100, 300, 400, 700, 900],
+      "Atkinson Hyperlegible Next": [400, 600, 700],
       "Baloo 2": [700, 800],
     },
+    download: true,
   },
 
   app: {

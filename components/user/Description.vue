@@ -84,7 +84,7 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   color: #6b4900;
   font-size: 0.68rem;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1.3;
   white-space: nowrap;
   text-decoration: none;

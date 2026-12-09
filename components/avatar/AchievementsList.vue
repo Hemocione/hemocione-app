@@ -192,7 +192,7 @@ onMounted(() => {
   padding: 0.25rem 0.45rem;
   border-radius: 999px;
   font-size: 0.62rem;
-  font-weight: 900;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
@@ -223,7 +223,7 @@ onMounted(() => {
   gap: 0.35rem;
   color: var(--hemo-color-primary-dark);
   font-size: 0.68rem;
-  font-weight: 900;
+  font-weight: 700;
   text-align: right;
 }
 
@@ -263,7 +263,7 @@ onMounted(() => {
   gap: 0.5rem;
   color: var(--cp-ink-soft);
   font-size: 0.7rem;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .progress-bar {

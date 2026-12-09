@@ -72,7 +72,7 @@ const openWhatsApp = () => {
 
 .page-title {
   font-size: 1.5rem;
-  font-weight: bold;
+  font-weight: 700;
   margin: 0;
   margin-bottom: 1rem;
 }
@@ -149,7 +149,7 @@ const openWhatsApp = () => {
   border: none;
   border-radius: 8px;
   padding: 0.75rem 1.5rem;
-  font-weight: bold;
+  font-weight: 700;
   cursor: pointer;
   display: flex;
   align-items: center;
