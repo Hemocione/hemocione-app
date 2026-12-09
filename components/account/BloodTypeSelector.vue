@@ -72,7 +72,7 @@ watch(localModelValue, (newValue) => {
   font-size: 1rem;
   cursor: pointer;
   transition: background-color 0.4s ease;
-  font-weight: bold;
+  font-weight: 700;
   border: 2px solid var(--hemo-color-text-secondary-opaque);
 }
 

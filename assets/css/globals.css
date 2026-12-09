@@ -1,10 +1,11 @@
 :root {
-  --hemo-color-primary: #bb0a08;
-  --hemo-color-focus: #0b57d0;
-  --hemo-color-primary-dark: #8a0000;
+  /* Alias só onde o token novo tem o mesmo valor; os demais mudariam a tela. */
+  --hemo-color-primary: var(--cor-sangue);
+  --hemo-color-focus: var(--cor-foco);
+  --hemo-color-primary-dark: var(--cor-sangue-forte);
   --hemo-color-primary-light: #ff6262;
   --hemo-color-secondary: #f2f2f2;
-  --hemo-color-success: #14713f;
+  --hemo-color-success: var(--cor-apto);
   --hemo-color-warn: #f6a609;
   --hemo-color-warn-text: #7a4f00;
   --hemo-color-warn-strong: #a36800;
@@ -31,16 +32,25 @@
   --el-color-main: var(--hemo-color-secondary) !important;
   --el-color-success: var(--hemo-color-success) !important;
   --el-color-success-light-3: #1b7f4a !important;
+  --el-color-success-light-5: #5ea67f !important;
+  --el-color-success-light-7: #a0cdb5 !important;
+  --el-color-success-light-8: #c2e0cf !important;
   --el-color-success-light-9: #e3f4ea !important;
   --el-color-success-dark-2: #0e5530 !important;
   --el-color-warning: var(--hemo-color-warn) !important;
   --el-color-warning-light-9: #fff4dc !important;
   --el-color-danger: var(--hemo-color-primary) !important;
   --el-color-danger-light-3: #d0201d !important;
+  --el-color-danger-light-5: #df6360 !important;
+  --el-color-danger-light-7: #eda5a4 !important;
+  --el-color-danger-light-8: #f5c7c5 !important;
   --el-color-danger-light-9: #fce8e7 !important;
   --el-color-danger-dark-2: #8a0000 !important;
   --el-color-error: var(--hemo-color-primary) !important;
   --el-color-error-light-3: #d0201d !important;
+  --el-color-error-light-5: #df6360 !important;
+  --el-color-error-light-7: #eda5a4 !important;
+  --el-color-error-light-8: #f5c7c5 !important;
   --el-color-error-light-9: #fce8e7 !important;
   --el-color-error-dark-2: #8a0000 !important;
   --el-color-info: var(--black-80) !important;
@@ -111,8 +121,7 @@ body {
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  font-family: "Lato", monospace, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  font-family: var(--fonte-texto);
 }
 
 #__nuxt {

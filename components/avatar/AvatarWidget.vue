@@ -735,7 +735,7 @@ onMounted(async () => {
   margin: 0;
   color: var(--hemo-color-primary-dark);
   font-size: 0.6rem;
-  font-weight: 900;
+  font-weight: 700;
   letter-spacing: 0.1em;
 }
 
