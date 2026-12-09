@@ -25,7 +25,7 @@
 footer {
   border-top: 1px solid var(--black-40);
   position: fixed;
-  bottom: 0;
+  bottom: var(--bottombar-size, 0px);
   background-color: white;
   height: v-bind("height");
   width: 100%;
@@ -45,7 +45,7 @@ footer {
 .fake-div {
   border-top: 1px solid var(--black-40);
   position: fixed;
-  bottom: 0;
+  bottom: var(--bottombar-size, 0px);
   background-color: white;
   width: 100%;
   max-width: var(--app-max-width);

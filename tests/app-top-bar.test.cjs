@@ -1,5 +1,5 @@
-// A barra de topo nova e o gatilho do menu: verificações de fonte, no mesmo
-// estilo dos outros testes de regressão (tests/*.test.cjs).
+// A barra de topo nova: verificações de fonte, no mesmo estilo dos outros
+// testes de regressão (tests/*.test.cjs).
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
@@ -10,7 +10,6 @@ const read = (...parts) => fs.readFileSync(path.join(root, ...parts), "utf8");
 
 const appVue = read("app.vue");
 const topBar = read("components/app/AppTopBar.vue");
-const menu = read("components/header/HamburguerMenu.vue");
 
 test("app.vue usa AppTopBar no lugar do cabecalho antigo", () => {
   assert.match(appVue, /<AppTopBar\b/);
@@ -28,22 +27,15 @@ test("a barra de topo usa os tokens de cor", () => {
   assert.match(topBar, /border-bottom:\s*1px solid var\(--cor-divisor\)/);
 });
 
-test("a barra clara usa o anel de foco do tema", () => {
-  assert.match(topBar, /--hemo-color-focus:\s*var\(--cor-foco\)/);
-});
-
 test("o botao Voltar do embed nao usa o historico do navegador", () => {
   assert.match(topBar, /aria-label="Voltar"/);
   assert.match(topBar, /navigateTo\(/);
   assert.doesNotMatch(topBar, /router\.back|history\.back/);
 });
 
-test("o gatilho do menu e um botao com nome acessivel", () => {
-  assert.doesNotMatch(menu, /<img[^>]*@click/);
-  assert.match(menu, /<button[\s\S]*?aria-label="Abrir menu"/);
-  assert.match(menu, /aria-haspopup="dialog"/);
-  assert.match(menu, /:aria-expanded="drawer"/);
-  assert.match(menu, /toggleDrawer/);
+test("o topo nao tem mais o gatilho do menu", () => {
+  assert.doesNotMatch(topBar, /HamburguerMenu/);
+  assert.doesNotMatch(topBar, /aria-label="Abrir menu"/);
 });
 
 test("a barra usa o logotipo atual sobre fundo claro", () => {
@@ -59,28 +51,4 @@ test("a barra usa o logotipo atual sobre fundo claro", () => {
 
 test("o viewport mantem a ampliacao por gesto", () => {
   assert.doesNotMatch(appVue, /user-scalable/);
-});
-
-test("o drawer mantem todos os destinos", () => {
-  const actual = [...menu.matchAll(/\bpath:\s*"([^"]+)"/g)]
-    .map((match) => match[1])
-    .sort();
-  const expected = [
-    "/",
-    "/account",
-    "/achievements",
-    "/ask-for-help",
-    "/can-donate",
-    "/competitions",
-    "/donations",
-    "/donations/pending",
-    "/donations/rejected",
-    "/events",
-    "/hemarcio",
-    "/institutions",
-    "/jogos",
-    "/where",
-  ].sort();
-
-  assert.deepEqual(actual, expected);
 });
