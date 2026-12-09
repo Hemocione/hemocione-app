@@ -1,5 +1,5 @@
-// Tokens do redesenho: valores do doc (docs/redesign-ui-ux-2026-11.md § 4.1),
-// contraste WCAG, aliases sem mudança de pixel e fonte autohospedada.
+// Valores esperados dos tokens e limites de contraste WCAG 2.x: 4.5:1 texto,
+// 3:1 componente e foco. Também confere aliases e fonte autohospedada.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

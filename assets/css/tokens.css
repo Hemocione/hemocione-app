@@ -1,5 +1,5 @@
 /*
- * Tokens semânticos do redesenho. Valores de docs/redesign/prototipo/base.css.
+ * Tokens semânticos do tema claro e do tema escuro.
  * O tema escuro só liga com data-theme="dark" no <html>; nada no app o define.
  */
 :root {
