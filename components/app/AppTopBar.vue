@@ -24,7 +24,10 @@
       <span class="app-top-bar__title">{{ title }}</span>
     </div>
     <NuxtLink v-else to="/" class="app-top-bar__logo" aria-label="Hemocione">
-      <img src="/logos/principal-horizontal.svg" alt="Hemocione" />
+      <img
+        src="/logos/principal-horizontal-cionepreto.svg"
+        alt="Hemocione"
+      />
     </NuxtLink>
     <HeaderHamburguerMenu />
   </header>
@@ -73,7 +76,7 @@ const goBack = () => navigateTo(lastAppRoute.value);
 .app-top-bar__logo img {
   display: block;
   width: auto;
-  height: 22px;
+  height: 24px;
   max-width: 100%;
 }
 

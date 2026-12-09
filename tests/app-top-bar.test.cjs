@@ -46,6 +46,17 @@ test("o gatilho do menu e um botao com nome acessivel", () => {
   assert.match(menu, /toggleDrawer/);
 });
 
+test("a barra usa o logotipo atual sobre fundo claro", () => {
+  assert.match(topBar, /principal-horizontal-cionepreto\.svg/);
+  assert.doesNotMatch(topBar, /principal-horizontal\.svg/);
+
+  const logo = read("public/logos/principal-horizontal-cionepreto.svg");
+  assert.match(logo, /viewBox="0 0 232 48"/);
+  assert.match(logo, /#221B1E/);
+  assert.match(logo, /#BB0A08/);
+  assert.doesNotMatch(logo, /#F2F2F2/);
+});
+
 test("o viewport mantem a ampliacao por gesto", () => {
   assert.doesNotMatch(appVue, /user-scalable/);
 });
