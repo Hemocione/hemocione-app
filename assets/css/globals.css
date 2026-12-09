@@ -91,16 +91,8 @@
   margin: 0 !important;
 }
 
-.el-drawer__header {
-  margin: 0 !important;
-}
-
 .el-divider--horizontal {
   margin: 0 !important;
-}
-
-.el-drawer {
-  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0 !important;
 }
 
 .el-button + .el-button {
@@ -148,11 +140,6 @@ a {
 :focus-visible {
   outline: 3px solid var(--hemo-color-focus);
   outline-offset: 2px;
-}
-
-header,
-.el-drawer__body {
-  --hemo-color-focus: #a8c7fa;
 }
 
 * {
