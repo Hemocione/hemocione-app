@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   INITIAL_LAST_APP_ROUTE,
+  activeBarItem,
+  barVisible,
   embedTitle,
+  isBottomBarRoute,
   isEmbedRoute,
   nextLastAppRoute,
+  shouldRecordAppRoute,
 } from '~/utils/routeShell'
 
 describe('isEmbedRoute', () => {
@@ -95,5 +99,96 @@ describe('nextLastAppRoute', () => {
         fullPath: '/test',
       })
     ).toBe('/test')
+  })
+})
+
+describe('shouldRecordAppRoute', () => {
+  it('records a navigation that did not fail', () => {
+    expect(shouldRecordAppRoute(undefined)).toBe(true)
+    expect(shouldRecordAppRoute(null)).toBe(true)
+  })
+
+  it('does not record an aborted or failed navigation', () => {
+    expect(shouldRecordAppRoute({ type: 4 })).toBe(false)
+    expect(shouldRecordAppRoute(new Error('Navigation aborted'))).toBe(false)
+  })
+})
+
+describe('isBottomBarRoute', () => {
+  it('accepts only bottomBar === true', () => {
+    expect(isBottomBarRoute({ bottomBar: true })).toBe(true)
+  })
+
+  it('defaults to false', () => {
+    expect(isBottomBarRoute({})).toBe(false)
+    expect(isBottomBarRoute(undefined)).toBe(false)
+    expect(isBottomBarRoute(null)).toBe(false)
+    expect(isBottomBarRoute({ bottomBar: 'true' })).toBe(false)
+    expect(isBottomBarRoute({ bottomBar: 1 })).toBe(false)
+    expect(isBottomBarRoute({ allowFullscreen: true })).toBe(false)
+  })
+})
+
+describe('activeBarItem', () => {
+  it.each([
+    ['/', 'inicio'],
+    ['/donations', 'doacoes'],
+    ['/donations/pending', 'doacoes'],
+    ['/donations/rejected', 'doacoes'],
+    ['/donations/mine/1', 'doacoes'],
+    ['/achievements', 'conquistas'],
+    ['/account', 'conta'],
+    ['/account/delete', 'conta'],
+  ] as const)('maps %s to %s', (path, expected) => {
+    expect(activeBarItem(path)).toBe(expected)
+  })
+
+  it.each([
+    '/events',
+    '/competitions',
+    '/jogos',
+    '/where',
+    '/can-donate',
+    '/hemarcio',
+    '/ask-for-help',
+    '/institutions',
+    '/support',
+    '/donationsomething',
+    '',
+  ])('has no bar item for %s', (path) => {
+    expect(activeBarItem(path)).toBeNull()
+  })
+})
+
+describe('barVisible', () => {
+  const cases: Array<[boolean, boolean, boolean, boolean]> = []
+  for (const bottomBar of [true, false]) {
+    for (const loggedIn of [true, false]) {
+      for (const keyboardOpen of [true, false]) {
+        cases.push([
+          bottomBar,
+          loggedIn,
+          keyboardOpen,
+          bottomBar && loggedIn && !keyboardOpen,
+        ])
+      }
+    }
+  }
+
+  it.each(cases)(
+    'bottomBar=%s loggedIn=%s keyboardOpen=%s -> %s',
+    (bottomBar, loggedIn, keyboardOpen, expected) => {
+      expect(
+        barVisible({
+          meta: { bottomBar },
+          loggedIn,
+          keyboardOpen,
+        })
+      ).toBe(expected)
+    }
+  )
+
+  it('hides when the route has no meta', () => {
+    expect(barVisible({ meta: undefined, loggedIn: true })).toBe(false)
   })
 })
