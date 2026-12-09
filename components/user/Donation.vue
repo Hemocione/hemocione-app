@@ -33,7 +33,7 @@
 .donation-date {
   font-size: 0.5rem;
   color: var(--hemo-color-primary);
-  font-weight: bold;
+  font-weight: 700;
   align-self: flex-start;
 }
 
