@@ -26,13 +26,14 @@
   flex-direction: column;
   width: 100%;
   padding: 1rem;
-  height: calc(100dvh - var(--subheader-size) - var(--navbar-size));
+  height: calc(100dvh - var(--subheader-size) - var(--navbar-size) - var(--bottombar-size));
   overflow-y: auto;
 }
 </style>
 
 <script setup lang="ts">
 definePageMeta({
+  bottomBar: true,
   pageTransition: {
     name: "slide-left-fast-and-furious",
     mode: "out-in",

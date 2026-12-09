@@ -134,7 +134,7 @@ p {
   gap: 0.75rem;  
   width: 100%;
   padding: 1rem 1rem 1rem 1rem;
-  height: calc(100dvh - var(--subheader-size) - 90px - var(--navbar-size) );
+  height: calc(100dvh - var(--subheader-size) - 90px - var(--navbar-size) - var(--bottombar-size));
   overflow-y: auto;
 }
 .main {
@@ -162,6 +162,7 @@ import { useUserStore, type UserUpdate } from "@/stores/user";
 import { useAvatarStore } from "@/stores/avatar";
 
 definePageMeta({
+  bottomBar: true,
   pageTransition: {
     name: "slide-left-fast-and-furious",
     mode: "out-in",

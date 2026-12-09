@@ -107,6 +107,7 @@ import { useAvatarStore, type Achievement } from "@/stores/avatar";
 import type { TimelineItem } from "~/types/timeline";
 import { storeToRefs } from "pinia";
 definePageMeta({
+  bottomBar: true,
   pageTransition: {
     name: "slide-left-fast-and-furious",
     mode: "out-in",

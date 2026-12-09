@@ -40,8 +40,11 @@ watch(allowFullscreen, (value) => {
 .page {
   background-color: white;
   width: 100%;
-  min-height: calc(var(--available-height) - var(--navbar-size));
+  min-height: calc(
+    var(--available-height) - var(--navbar-size) - var(--bottombar-size)
+  );
   margin-top: var(--navbar-size);
+  padding-bottom: var(--bottombar-size);
   overflow-y: auto;
   scroll-behavior: smooth;
   transition: max-width 0.3s ease-in-out; /* Adiciona a transição */
