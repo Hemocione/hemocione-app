@@ -203,7 +203,12 @@ const active = computed(() => activeBarItem(route.path));
   }
 
   .app-bottom-bar__label {
-    letter-spacing: -0.045em;
+    font-size: 0.75rem;
+    letter-spacing: -0.01em;
+    /* A 12 px o rótulo mede ~60,8 px e a pílula deixa 60 px de conteúdo
+       (2 px de padding em cada lado). A largura intrínseca usa o padding da
+       pílula, sem mudar a largura do item nem a altura da barra. */
+    min-width: max-content;
   }
 }
 </style>

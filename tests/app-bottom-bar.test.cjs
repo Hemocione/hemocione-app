@@ -152,6 +152,25 @@ test("a barra nao usa inert e nenhum nav tem inert", () => {
   assert.doesNotMatch(bottomBar, /inert/);
 });
 
+test("a 320 px o rotulo usa 12 px sem tracking exagerado", () => {
+  const media = bottomBar.match(/@media \(max-width: 360px\) \{[\s\S]*?\n\}/);
+  assert.ok(media, "media query de 360 px ausente");
+  assert.match(media[0], /font-size:\s*0\.75rem/);
+  assert.match(media[0], /letter-spacing:\s*-0\.01em/);
+  assert.match(media[0], /min-width:\s*max-content/);
+
+  const spacings = [
+    ...bottomBar.matchAll(/letter-spacing:\s*(-?[\d.]+)em/g),
+  ].map((match) => Number(match[1]));
+  assert.ok(spacings.length > 0, "nenhum letter-spacing encontrado");
+  for (const value of spacings) {
+    assert.ok(value >= -0.02, `letter-spacing ${value}em menor que -0.02em`);
+  }
+
+  // Acima de 360 px o rotulo continua em 13 px (--t-1).
+  assert.match(bottomBar, /font-size:\s*var\(--t-1\)/);
+});
+
 test("o sheet tem o modelo de dialogo completo", () => {
   assert.match(sheet, /role="dialog"/);
   assert.match(sheet, /aria-modal="true"/);
