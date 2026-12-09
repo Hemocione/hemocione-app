@@ -1,21 +1,25 @@
 <template>
   <ElConfigProvider :locale="ptBr">
-    <AppTopBar class="header" v-show="userStore.loggedIn" />
-    <NuxtLayout v-if="userStore.loggedIn">
-      <div id="iframe-page-wrapper" style="display: none" />
-      <NuxtPage />
-    </NuxtLayout>
-    <div class="hemocione-login-loading-wrapper" v-else>
-      <img src="/logos/baseLogo.svg" class="logo" />
-      <ElButton
-        :disabled="!attemptedLogin || userStore.loggedIn || executingLogin"
-        @click="doLogin"
-        type="primary"
-        size="large"
-        :loading="!attemptedLogin || executingLogin"
-      >
-        {{ loginButtonText }}
-      </ElButton>
+    <div class="app-shell" :style="shellStyle">
+      <AppTopBar class="header" v-show="userStore.loggedIn" />
+      <NuxtLayout v-if="userStore.loggedIn">
+        <div id="iframe-page-wrapper" style="display: none" />
+        <NuxtPage />
+      </NuxtLayout>
+      <div class="hemocione-login-loading-wrapper" v-else>
+        <img src="/logos/baseLogo.svg" class="logo" />
+        <ElButton
+          :disabled="!attemptedLogin || userStore.loggedIn || executingLogin"
+          @click="doLogin"
+          type="primary"
+          size="large"
+          :loading="!attemptedLogin || executingLogin"
+        >
+          {{ loginButtonText }}
+        </ElButton>
+      </div>
+      <AppBottomBar v-if="bottomBarVisible" />
+      <AppSheet v-if="userStore.loggedIn" />
     </div>
   </ElConfigProvider>
 </template>
@@ -24,10 +28,26 @@
 import "dayjs/locale/pt-br";
 import ptBr from "element-plus/dist/locale/pt-br.mjs";
 import { useUserStore } from "@/stores/user";
+import { barVisible } from "@/utils/routeShell";
 const userStore = useUserStore();
 const config = useRuntimeConfig();
 const route = useRoute();
 const { token: urlToken, noAuto } = route.query;
+
+const keyboardOpen = useKeyboardOpen();
+const bottomBarVisible = computed(() =>
+  barVisible({
+    meta: route.meta,
+    loggedIn: userStore.loggedIn,
+    keyboardOpen: keyboardOpen.value,
+  })
+);
+// Layout e páginas descontam a barra por esta variável; sem barra, zero.
+const shellStyle = computed(() => ({
+  "--bottombar-size": bottomBarVisible.value
+    ? "calc(var(--barra) + env(safe-area-inset-bottom))"
+    : "0px",
+}));
 
 const attemptedLogin = ref(Boolean(noAuto));
 const executingLogin = ref(false);

@@ -8,6 +8,12 @@
   </div>
 </template>
 
+<script setup lang="ts">
+definePageMeta({
+  bottomBar: true,
+});
+</script>
+
 <style scoped>
 .main {
   position: relative;
