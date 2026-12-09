@@ -181,3 +181,19 @@
   opacity: 0;
   transform: translateX(30px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  *[class*="-enter-from"],
+  *[class*="-leave-to"] {
+    filter: none !important;
+    transform: none !important;
+  }
+}

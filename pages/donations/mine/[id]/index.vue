@@ -244,7 +244,7 @@
 
 .donation-status.pending {
   background-color: var(--el-color-warning-light-9);
-  color: var(--el-color-warning);
+  color: var(--hemo-color-warn-text);
 }
 
 .donation-status.confirmed {

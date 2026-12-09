@@ -146,7 +146,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0.75rem 0.9rem;
-  border: 2px solid var(--hemo-color-warn);
+  border: 2px solid var(--hemo-color-warn-strong);
   border-radius: 1rem;
   background: var(--yellow-light);
   color: var(--black-100);
@@ -163,7 +163,7 @@
 }
 
 .profile-nudge-cta:focus-visible {
-  outline: 3px solid var(--hemo-color-warn);
+  outline: 3px solid var(--hemo-color-focus);
   outline-offset: 3px;
 }
 
