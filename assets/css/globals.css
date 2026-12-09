@@ -1,10 +1,11 @@
 :root {
-  --hemo-color-primary: #bb0a08;
-  --hemo-color-focus: #0b57d0;
-  --hemo-color-primary-dark: #8a0000;
+  /* Alias só onde o token novo tem o mesmo valor; os demais mudariam a tela. */
+  --hemo-color-primary: var(--cor-sangue);
+  --hemo-color-focus: var(--cor-foco);
+  --hemo-color-primary-dark: var(--cor-sangue-forte);
   --hemo-color-primary-light: #ff6262;
   --hemo-color-secondary: #f2f2f2;
-  --hemo-color-success: #14713f;
+  --hemo-color-success: var(--cor-apto);
   --hemo-color-warn: #f6a609;
   --hemo-color-warn-text: #7a4f00;
   --hemo-color-warn-strong: #a36800;
