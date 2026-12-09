@@ -1,5 +1,5 @@
-// Regras puras da moldura do app: qual rota e um servico embutido, como o topo
-// chama cada servico e qual foi a ultima rota nativa visitada.
+// Regras puras da moldura do app: qual rota é um serviço embutido, como o topo
+// chama cada serviço e qual foi a última rota nativa visitada.
 
 export const INITIAL_LAST_APP_ROUTE = "/";
 
@@ -36,8 +36,8 @@ export function embedTitle(path: string): string {
   return "Hemocione";
 }
 
-// A rota do iframe nao conta como rota do app: o Voltar do embed precisa
-// levar a pessoa de volta ao ultimo destino nativo, com query.
+// A rota do iframe não conta como rota do app: o Voltar do embed precisa
+// levar a pessoa de volta ao último destino nativo, com query.
 export function nextLastAppRoute(
   previous: string,
   to: RouteShellInfo

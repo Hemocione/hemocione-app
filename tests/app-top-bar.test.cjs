@@ -1,5 +1,5 @@
-// A barra de topo nova e o gatilho do menu: verificacoes de fonte, no mesmo
-// estilo dos outros testes de regressao (tests/*.test.cjs).
+// A barra de topo nova e o gatilho do menu: verificações de fonte, no mesmo
+// estilo dos outros testes de regressão (tests/*.test.cjs).
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");

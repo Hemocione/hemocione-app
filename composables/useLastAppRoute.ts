@@ -5,8 +5,8 @@ import {
   type RouteShellInfo,
 } from "~/utils/routeShell";
 
-// Estado unico no cliente: a ultima rota nativa (fora dos servicos embutidos).
-// O plugin `last-app-route` e o unico que escreve nele.
+// Estado único no cliente: a última rota nativa (fora dos serviços embutidos).
+// O plugin `last-app-route` é o único que escreve nele.
 const ultimaRotaDoApp = ref(INITIAL_LAST_APP_ROUTE);
 
 export function useLastAppRoute() {

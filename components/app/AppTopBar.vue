@@ -40,15 +40,15 @@ const lastAppRoute = useLastAppRoute();
 const isEmbed = computed(() => isEmbedRoute(route.meta));
 const title = computed(() => embedTitle(route.path));
 
-// O embed e uma SPA dentro de um iframe: o historico dele entra no historico
-// da janela, entao voltar pelo navegador cairia numa tela de dentro do embed.
+// O embed é uma SPA dentro de um iframe: o histórico dele entra no histórico
+// da janela, então voltar pelo navegador cairia numa tela de dentro do embed.
 const goBack = () => navigateTo(lastAppRoute.value);
 </script>
 
 <style scoped>
 .app-top-bar {
   /* O seletor global de header clareia o anel de foco para o drawer escuro.
-     Esta barra e clara, entao volta ao token de foco do tema. */
+     Esta barra é clara, então volta ao token de foco do tema. */
   --hemo-color-focus: var(--cor-foco);
   box-sizing: border-box;
   height: 100%;
