@@ -89,6 +89,10 @@
   </div>
 </template>
 
+<script lang="ts">
+let pickerInstances = 0;
+</script>
+
 <script setup lang="ts">
 import { computed, nextTick, ref } from "vue";
 import {
@@ -118,7 +122,6 @@ const emit = defineEmits<{
   "update:text": [value: string];
 }>();
 
-let pickerInstances = 0;
 const instanceId = `blood-bank-picker-${++pickerInstances}`;
 const listboxId = `${instanceId}-listbox`;
 const addressId = `${instanceId}-address`;
