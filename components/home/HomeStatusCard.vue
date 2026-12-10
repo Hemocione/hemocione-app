@@ -20,9 +20,10 @@
     <div class="home-status__actions">
       <AppButton
         v-for="action in view.actions"
-        :key="action.to"
+        :key="action.label"
         :to="action.to"
         :variant="action.variant"
+        @click="handleAction(action)"
       >
         {{ action.label }}
       </AppButton>
@@ -33,7 +34,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useUserStore } from "~/stores/user";
-import { confirmedLastDonation, homeStatusView } from "~/utils/homeStatus";
+import {
+  confirmedLastDonation,
+  homeStatusView,
+  newestDonation,
+  type HomeAction,
+} from "~/utils/homeStatus";
+import { scrollToLastDonation } from "~/utils/lastDonationFocus";
 
 const userStore = useUserStore();
 
@@ -43,8 +50,14 @@ const view = computed(() =>
     label: userStore.userDonationStatus?.label ?? "",
     confirmedDonationDate:
       confirmedLastDonation(userStore.confirmedDonations)?.donationDate ?? null,
+    pendingDonationDate:
+      newestDonation(userStore.pendingDonations)?.donationDate ?? null,
   }),
 );
+
+function handleAction(action: HomeAction) {
+  if (action.scrollTo === "ultima-doacao") scrollToLastDonation();
+}
 </script>
 
 <style scoped>

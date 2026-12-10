@@ -7,8 +7,11 @@ import {
   calendarDay,
   confirmedLastDonation,
   daysSince,
+  formatFullDate,
   formatLongDate,
   homeStatusView,
+  newestDonation,
+  pendingNewerThanConfirmed,
   stripTrailingEmoji,
   unseenItemsText,
 } from '~/utils/homeStatus'
@@ -83,6 +86,10 @@ describe('formatLongDate', () => {
     expect(formatLongDate({ year: 2026, month: 12, day: 1 })).toBe('1 de dezembro')
     expect(formatLongDate({ year: 2026, month: 8, day: 12 })).toBe('12 de agosto')
   })
+
+  it('acrescenta o ano na data completa', () => {
+    expect(formatFullDate({ year: 2026, month: 12, day: 8 })).toBe('8 de dezembro de 2026')
+  })
 })
 
 describe('stripTrailingEmoji', () => {
@@ -144,6 +151,47 @@ describe('confirmedLastDonation', () => {
 
   it('devolve null sem nenhuma doação', () => {
     expect(confirmedLastDonation([])).toBeNull()
+  })
+})
+
+describe('newestDonation', () => {
+  it('escolhe a doação de data mais recente, qualquer que seja o status', () => {
+    const donations = [
+      { id: 1, donationDate: '2026-03-10T15:00:00.000Z' },
+      { id: 2, donationDate: '2026-12-08T15:00:00.000Z' },
+      { id: 3, donationDate: '2026-09-02' },
+    ]
+    expect(newestDonation(donations)?.id).toBe(2)
+  })
+
+  it('devolve null sem doações', () => {
+    expect(newestDonation([])).toBeNull()
+  })
+})
+
+describe('pendingNewerThanConfirmed', () => {
+  it('considera mais nova a pendente de dia posterior', () => {
+    expect(pendingNewerThanConfirmed('2026-12-08', '2026-12-06')).toBe(true)
+  })
+
+  it('considera antiga a pendente de dia anterior', () => {
+    expect(pendingNewerThanConfirmed('2026-11-01', '2026-12-06')).toBe(false)
+  })
+
+  it('no mesmo dia, não considerada mais nova', () => {
+    expect(pendingNewerThanConfirmed('2026-12-06', '2026-12-06')).toBe(false)
+  })
+
+  it('sem pendente, não é mais nova', () => {
+    expect(pendingNewerThanConfirmed(null, '2026-12-06')).toBe(false)
+  })
+
+  it('pendente sem confirmada é mais nova', () => {
+    expect(pendingNewerThanConfirmed('2026-12-08', null)).toBe(true)
+  })
+
+  it('ignora data inválida', () => {
+    expect(pendingNewerThanConfirmed('sem data', '2026-12-06')).toBe(false)
   })
 })
 
@@ -241,5 +289,64 @@ describe('homeStatusView', () => {
     expect(view.actions).toEqual([
       { label: 'Registrar', to: '/donations/new', variant: 'primary' },
     ])
+  })
+
+  it('doação pendente mais nova: estado pending-review, data por extenso e Ver doação', () => {
+    const view = homeStatusView({
+      status: 'able-to-donate',
+      label: ableLabel,
+      confirmedDonationDate: '2026-12-06T15:00:00.000Z',
+      pendingDonationDate: '2026-12-08T15:00:00.000Z',
+      now,
+    })
+    expect(view).toMatchObject({
+      state: 'pending-review',
+      tone: 'neutral',
+      full: false,
+      dropLabel: 'Doação aguardando confirmação',
+      title: 'Confirme sua doação de 8 de dezembro',
+      subtitle: 'Você fez esta doação? Confirme para ela contar nas suas doações.',
+    })
+    expect(view.actions).toEqual([
+      { label: 'Ver doação', scrollTo: 'ultima-doacao', variant: 'primary' },
+    ])
+    expect(view.actions.some((action) => action.to === '/where')).toBe(false)
+    expect(view.title).not.toContain('já pode doar')
+    expect(view.subtitle).not.toContain('já pode doar')
+  })
+
+  it('doação pendente sem nenhuma confirmada: também cai em pending-review', () => {
+    const view = homeStatusView({
+      status: 'never-donated',
+      label: 'Nunca doou sangue - doe pela primeira vez e salve 4 vidas! 😊',
+      confirmedDonationDate: null,
+      pendingDonationDate: '2026-12-08T15:00:00.000Z',
+      now,
+    })
+    expect(view.state).toBe('pending-review')
+    expect(view.title).toBe('Confirme sua doação de 8 de dezembro')
+  })
+
+  it('doação pendente mais antiga: o estado normal permanece', () => {
+    const view = homeStatusView({
+      status: 'unable-to-donate',
+      label: 'Última doação há 10 dias - você ainda não pode doar novamente. 💔',
+      confirmedDonationDate: '2026-11-30T15:00:00.000Z',
+      pendingDonationDate: '2026-11-01T15:00:00.000Z',
+      now,
+    })
+    expect(view.state).toBe('unable-to-donate')
+    expect(view.actions.some((action) => action.label === 'Ver doação')).toBe(false)
+  })
+
+  it('doação pendente do mesmo dia da confirmada: o estado normal permanece', () => {
+    const view = homeStatusView({
+      status: 'able-to-donate',
+      label: ableLabel,
+      confirmedDonationDate: '2026-12-10T15:00:00.000Z',
+      pendingDonationDate: '2026-12-10T12:00:00.000Z',
+      now,
+    })
+    expect(view.state).toBe('able-to-donate')
   })
 })

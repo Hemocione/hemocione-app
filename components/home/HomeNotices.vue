@@ -1,5 +1,14 @@
 <template>
   <div v-if="hasNotices" class="home-notices">
+    <AppListRow v-if="pendingNotice" tone="accent" @click="scrollToLastDonation">
+      <template #icon>
+        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </template>
+      {{ pendingNotice }}
+    </AppListRow>
     <AppListRow
       v-if="unseenItems.length > 0"
       tone="accent"
@@ -27,9 +36,19 @@
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useAvatarStore } from "~/stores/avatar";
-import { unseenItemsText } from "~/utils/homeStatus";
+import { useUserStore } from "~/stores/user";
+import {
+  calendarDay,
+  confirmedLastDonation,
+  formatFullDate,
+  newestDonation,
+  pendingNewerThanConfirmed,
+  unseenItemsText,
+} from "~/utils/homeStatus";
+import { scrollToLastDonation } from "~/utils/lastDonationFocus";
 
 const avatarStore = useAvatarStore();
+const userStore = useUserStore();
 const { unseenItems, achievements } = storeToRefs(avatarStore);
 
 const profileAchievement = computed(() =>
@@ -42,8 +61,27 @@ const showProfileNudge = computed(
     unseenItems.value.length === 0,
 );
 
+const pendingNotice = computed(() => {
+  const pending = newestDonation(userStore.pendingDonations);
+  if (!pending) return null;
+
+  const confirmed = confirmedLastDonation(userStore.confirmedDonations);
+  const pendingIsNewer = pendingNewerThanConfirmed(
+    pending.donationDate,
+    confirmed?.donationDate ?? null,
+  );
+  // The status card already asks for this confirmation.
+  if (pendingIsNewer) return null;
+
+  const day = calendarDay(pending.donationDate);
+  return day ? `Confirme sua doação de ${formatFullDate(day)}` : null;
+});
+
 const hasNotices = computed(
-  () => unseenItems.value.length > 0 || showProfileNudge.value,
+  () =>
+    unseenItems.value.length > 0 ||
+    showProfileNudge.value ||
+    pendingNotice.value !== null,
 );
 
 const unseenText = computed(() => unseenItemsText(unseenItems.value.length));

@@ -1,7 +1,7 @@
 <template>
-  <div class="last-donation-menu">
+  <div id="ultima-doacao" class="last-donation-menu">
     <div class="header">
-      <h2 class="title">Última doação</h2>
+      <h2 class="title" tabindex="-1">Última doação</h2>
       <NuxtLink to="/donations" class="see-all">Ver todas</NuxtLink>
     </div>
     <DonationCard :donation="donation" v-if="donation" />
