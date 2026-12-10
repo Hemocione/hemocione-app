@@ -110,4 +110,10 @@ function handleAction(action: HomeAction) {
   flex-wrap: wrap;
   gap: var(--e-2);
 }
+
+@media (max-width: 359.98px) {
+  .home-status {
+    padding: var(--e-4);
+  }
+}
 </style>

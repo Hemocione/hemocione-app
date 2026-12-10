@@ -99,7 +99,7 @@ const rewardSuffix = computed(() => {
   display: flex;
   box-sizing: border-box;
   flex-direction: column;
-  gap: var(--e-2);
+  gap: var(--e-4);
   width: 100%;
 }
 </style>

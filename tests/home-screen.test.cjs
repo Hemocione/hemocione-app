@@ -170,10 +170,15 @@ test("HomeTodoList: Eventos e Posso doar sempre; Hemárcio só com token e homeH
   const source = read(file);
   assert.doesNotMatch(source, hex, file);
   assert.match(source, /<h2/);
-  assert.match(source, /Para fazer agora/);
+  assert.match(source, /Atalhos/);
+  assert.ok(!source.includes("Para fazer agora"), "título antigo ainda presente");
   assert.match(source, /<AppListRow/);
   assert.match(source, /to="\/events"/);
   assert.match(source, /to="\/can-donate"/);
+  assert.match(source, /Veja os próximos eventos/);
+  assert.match(source, /Descubra em poucas perguntas/);
+  assert.match(source, /Tire dúvidas sobre doação/);
+  assert.match(source, /font: 700 var\(--t-3\) \/ 1\.3 var\(--fonte-texto\)/);
   assert.match(source, /homeHemarcioCta\(userStore\.userDonationStatus\?\.status\)/);
   assert.match(source, /v-if="userStore\.token"/);
   assert.match(source, /navigateTo\(/);

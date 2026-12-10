@@ -1,6 +1,6 @@
 <template>
   <section class="home-todo" aria-labelledby="home-todo-title">
-    <h2 id="home-todo-title" class="home-todo__title">Para fazer agora</h2>
+    <h2 id="home-todo-title" class="home-todo__title">Atalhos</h2>
     <div class="home-todo__list">
       <AppListRow to="/events">
         <template #icon>
@@ -10,7 +10,7 @@
           </svg>
         </template>
         Eventos de doação
-        <template #subtitle>Abre a agenda de eventos</template>
+        <template #subtitle>Veja os próximos eventos</template>
       </AppListRow>
       <AppListRow to="/can-donate">
         <template #icon>
@@ -20,13 +20,16 @@
           </svg>
         </template>
         Posso doar?
-        <template #subtitle>Abre o questionário de aptidão</template>
+        <template #subtitle>Descubra em poucas perguntas</template>
       </AppListRow>
       <AppListRow v-if="userStore.token" @click="openHemarcio">
         <template #icon>
           <img src="/hemarcio-face.svg" alt="" class="home-todo__hemarcio" />
         </template>
         {{ hemarcioCta.label }}
+        <template v-if="showHemarcioSubtitle" #subtitle>
+          Tire dúvidas sobre doação
+        </template>
       </AppListRow>
     </div>
   </section>
@@ -43,6 +46,11 @@ const hemarcioCta = computed(() =>
   homeHemarcioCta(userStore.userDonationStatus?.status),
 );
 
+// "Quando posso doar de novo?" already says what the row does.
+const showHemarcioSubtitle = computed(
+  () => userStore.userDonationStatus?.status !== "unable-to-donate",
+);
+
 const openHemarcio = () => {
   navigateTo(hemarcioCta.value.path);
 };
@@ -55,12 +63,13 @@ const openHemarcio = () => {
   flex-direction: column;
   gap: var(--e-3);
   width: 100%;
+  margin-top: calc(var(--e-6) - var(--e-5));
 }
 
 .home-todo__title {
   margin: 0;
-  color: var(--cor-texto-2);
-  font: 700 var(--t-2) / 1.3 var(--fonte-texto);
+  color: var(--cor-texto);
+  font: 700 var(--t-3) / 1.3 var(--fonte-texto);
 }
 
 .home-todo__list {

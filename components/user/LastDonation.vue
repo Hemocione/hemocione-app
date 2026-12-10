@@ -19,8 +19,8 @@
 
 .title {
   margin: 0;
-  font-size: 1.2rem;
-  font-weight: 400;
+  color: var(--cor-texto);
+  font: 700 var(--t-3) / 1.3 var(--fonte-texto);
 }
 
 .see-all {
@@ -29,14 +29,15 @@
   align-items: center;
   min-height: var(--toque);
   padding: 0 var(--e-2);
-  color: var(--black-100);
-  font-size: 1rem;
-  font-weight: 500;
+  color: var(--cor-sangue-forte);
+  font: 700 var(--t-2) / 1.2 var(--fonte-texto);
   text-decoration: none;
 }
 
-.see-all:hover {
-  color: var(--black-80);
+@media (hover: hover) {
+  .see-all:hover {
+    text-decoration: underline;
+  }
 }
 
 .last-donation-menu {
@@ -45,6 +46,7 @@
   align-items: center;
   width: 100%;
   gap: 1em;
+  margin-top: calc(var(--e-6) - var(--e-5));
 }
 </style>
 
