@@ -127,11 +127,10 @@ test("HomeSummary: três números em grupo com nome, sem img e sem caixa-alta", 
   assert.match(source, /role="group"/);
   assert.match(source, /aria-label="Seu resumo"/);
   assert.doesNotMatch(source, /<img/);
-  assert.match(source, /totalDonations/);
-  assert.match(source, /bloodType/);
-  assert.match(source, /livesSaved/);
+  assert.match(source, /summaryValues/);
   assert.match(source, /tipo sanguíneo/);
   assert.match(source, /vidas ajudadas/);
+  assert.match(source, /--fonte-marca/);
   assert.doesNotMatch(source, /text-transform:\s*uppercase/);
   assert.doesNotMatch(source, /🎉|💔|💖|😊|🏆|✨|🏅/u);
 });

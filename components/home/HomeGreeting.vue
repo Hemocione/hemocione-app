@@ -6,21 +6,23 @@
         <span class="home-greeting__hello">Olá,</span>
         <span class="home-greeting__name">{{ name }}</span>
       </h1>
-      <p v-if="detail" class="home-greeting__detail">{{ detail }}</p>
-      <AppChip
-        v-if="totalCount > 0"
-        to="/achievements"
-        variant="accent"
-        :aria-label="`${unlockedCount} de ${totalCount} conquistas`"
-      >
-        <template #icon>
-          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-            <circle cx="12" cy="15" r="6" />
-            <path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5" />
-          </svg>
-        </template>
-        {{ unlockedCount }} de {{ totalCount }}
-      </AppChip>
+      <div v-if="detail || totalCount > 0" class="home-greeting__about">
+        <p v-if="detail" class="home-greeting__detail">{{ detail }}</p>
+        <AppChip
+          v-if="totalCount > 0"
+          to="/achievements"
+          variant="accent"
+          :aria-label="`${unlockedCount} de ${totalCount} conquistas`"
+        >
+          <template #icon>
+            <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+              <circle cx="12" cy="15" r="6" />
+              <path d="M8.5 9.5 6 3h4l2 4 2-4h4l-2.5 6.5" />
+            </svg>
+          </template>
+          {{ unlockedCount }} de {{ totalCount }} conquistas
+        </AppChip>
+      </div>
     </div>
   </section>
 </template>
@@ -71,20 +73,27 @@ const totalCount = computed(() => achievements.value.length);
   margin: 0;
   min-width: 0;
   max-width: 100%;
-  font: inherit;
+  color: var(--cor-texto);
+  font: 700 var(--t-4) / 1.2 var(--fonte-marca);
+  overflow-wrap: anywhere;
 }
 
 .home-greeting__hello {
-  display: block;
   color: var(--cor-texto-2);
-  font: 400 var(--t-2) / 1.3 var(--fonte-texto);
 }
 
 .home-greeting__name {
-  display: block;
-  color: var(--cor-texto);
-  font: 700 var(--t-4) / 1.15 var(--fonte-marca);
-  overflow-wrap: anywhere;
+  color: inherit;
+  font: inherit;
+}
+
+.home-greeting__about {
+  display: flex;
+  box-sizing: border-box;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--e-1) var(--e-2);
+  max-width: 100%;
 }
 
 .home-greeting__detail {

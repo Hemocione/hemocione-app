@@ -1,7 +1,12 @@
 <template>
   <div class="home-summary" role="group" aria-label="Seu resumo">
     <div v-for="item in items" :key="item.key" class="home-summary__item">
-      <span class="home-summary__value">{{ item.value }}</span>
+      <span
+        class="home-summary__value"
+        :class="{ 'home-summary__value--text': item.text }"
+      >
+        {{ item.value }}
+      </span>
       <span class="home-summary__label">{{ item.label }}</span>
     </div>
   </div>
@@ -11,31 +16,33 @@
 import { computed } from "vue";
 import { storeToRefs } from "pinia";
 import { useUserStore } from "~/stores/user";
+import { summaryValues } from "~/utils/homeStatus";
 
 const userStore = useUserStore();
 const { userWithMetrics } = storeToRefs(userStore);
 
-const items = computed(() => {
-  const metrics = userWithMetrics.value;
-  const totalDonations = metrics?.totalDonations;
-  return [
-    {
-      key: "donations",
-      value: String(totalDonations || "-"),
-      label: totalDonations === 1 ? "doação" : "doações",
-    },
-    {
-      key: "blood-type",
-      value: String(metrics?.bloodType ?? "N/A"),
-      label: "tipo sanguíneo",
-    },
-    {
-      key: "lives",
-      value: String(metrics?.livesSaved || "-"),
-      label: "vidas ajudadas",
-    },
-  ];
-});
+const values = computed(() => summaryValues(userWithMetrics.value));
+
+const items = computed(() => [
+  {
+    key: "donations",
+    value: values.value.donations,
+    label: userWithMetrics.value?.totalDonations === 1 ? "doação" : "doações",
+    text: false,
+  },
+  {
+    key: "blood-type",
+    value: values.value.bloodType,
+    label: "tipo sanguíneo",
+    text: values.value.bloodType === "Não informado",
+  },
+  {
+    key: "lives",
+    value: values.value.lives,
+    label: "vidas ajudadas",
+    text: false,
+  },
+]);
 </script>
 
 <style scoped>
@@ -67,6 +74,10 @@ const items = computed(() => {
   color: var(--cor-texto);
   font: 800 var(--t-4) / 1 var(--fonte-marca);
   overflow-wrap: anywhere;
+}
+
+.home-summary__value--text {
+  font: 700 var(--t-2) / 1.2 var(--fonte-texto);
 }
 
 .home-summary__label {

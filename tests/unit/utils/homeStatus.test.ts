@@ -13,6 +13,7 @@ import {
   newestDonation,
   pendingNewerThanConfirmed,
   stripTrailingEmoji,
+  summaryValues,
   unseenItemsText,
 } from '~/utils/homeStatus'
 
@@ -130,6 +131,34 @@ describe('unseenItemsText', () => {
 
   it('usa o plural para dois ou mais', () => {
     expect(unseenItemsText(2)).toBe('2 itens novos para o seu avatar')
+  })
+})
+
+describe('summaryValues', () => {
+  it('mostra 0 quando ainda não há doações nem vidas', () => {
+    expect(summaryValues({ totalDonations: 0, livesSaved: 0, bloodType: 'O+' })).toEqual({
+      donations: '0',
+      bloodType: 'O+',
+      lives: '0',
+    })
+  })
+
+  it('mostra 0 quando as métricas ainda não chegaram', () => {
+    expect(summaryValues(null)).toEqual({
+      donations: '0',
+      bloodType: 'Não informado',
+      lives: '0',
+    })
+  })
+
+  it('troca tipo sanguíneo ausente, traço ou N/A por Não informado', () => {
+    for (const bloodType of [null, undefined, '', '-', 'N/A', 'n/a']) {
+      expect(summaryValues({ bloodType }).bloodType).toBe('Não informado')
+    }
+  })
+
+  it('mantém o tipo sanguíneo quando existe', () => {
+    expect(summaryValues({ bloodType: 'AB-' }).bloodType).toBe('AB-')
   })
 })
 

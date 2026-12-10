@@ -120,6 +120,28 @@ export function unseenItemsText(count: number): string {
     : `${count} itens novos para o seu avatar`;
 }
 
+const MISSING_BLOOD_TYPES = new Set(["", "-", "N/A"]);
+
+export function summaryValues(
+  metrics:
+    | {
+        totalDonations?: number | null;
+        bloodType?: string | null;
+        livesSaved?: number | null;
+      }
+    | null
+    | undefined,
+): { donations: string; bloodType: string; lives: string } {
+  const bloodType = String(metrics?.bloodType ?? "").trim();
+  return {
+    donations: String(metrics?.totalDonations ?? 0),
+    bloodType: MISSING_BLOOD_TYPES.has(bloodType.toUpperCase())
+      ? "Não informado"
+      : bloodType,
+    lives: String(metrics?.livesSaved ?? 0),
+  };
+}
+
 export function confirmedLastDonation<
   T extends { donationDate: string; reviewStatus: string },
 >(donations: T[]): T | null {
