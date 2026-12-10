@@ -1,0 +1,91 @@
+<template>
+  <component
+    :is="rootTag"
+    v-bind="rootAttrs"
+    :class="[
+      'app-chip',
+      `app-chip--${variante}`,
+      { 'app-chip--link': Boolean(to) },
+    ]"
+  >
+    <span class="app-chip__pilula">
+      <span v-if="$slots.icone" class="app-chip__icone" aria-hidden="true">
+        <slot name="icone" />
+      </span>
+      <slot />
+    </span>
+  </component>
+</template>
+
+<script setup lang="ts">
+import { computed, resolveComponent } from "vue";
+
+const props = withDefaults(
+  defineProps<{
+    to?: string;
+    variante?: "apto" | "plasma" | "recusada";
+  }>(),
+  { variante: "plasma" },
+);
+
+const NuxtLink = resolveComponent("NuxtLink");
+const rootTag = computed(() => (props.to ? NuxtLink : "span"));
+const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
+</script>
+
+<style scoped>
+.app-chip {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.app-chip--link {
+  min-height: var(--toque);
+  cursor: pointer;
+}
+
+.app-chip__pilula {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--raio-pilula);
+  font-size: var(--t-1);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.app-chip--apto .app-chip__pilula {
+  background: var(--cor-apto-fundo);
+  color: var(--cor-apto);
+}
+
+.app-chip--plasma .app-chip__pilula {
+  background: var(--cor-plasma-fundo);
+  color: var(--cor-plasma);
+}
+
+.app-chip--recusada .app-chip__pilula {
+  background: var(--cor-hemacia);
+  color: var(--cor-sangue-forte);
+}
+
+.app-chip__icone {
+  display: inline-flex;
+  flex: none;
+}
+
+.app-chip :deep(svg) {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+</style>
