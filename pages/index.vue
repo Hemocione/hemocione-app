@@ -1,10 +1,12 @@
 <template>
   <div class="main">
     <UserProfileCompletionBanner />
-    <UserDescription />
-    <UserDonationSummary />
+    <HomeGreeting />
+    <HomeStatusCard />
+    <HomeSummary />
+    <HomeNotices />
     <UserLastDonation />
-    <CommonDonationCTAs />
+    <HomeTodoList />
   </div>
 </template>
 
@@ -18,11 +20,12 @@ definePageMeta({
 .main {
   position: relative;
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
-  align-items: center;
-  padding: 1rem;
-  gap: 1.5rem;
+  gap: var(--e-5);
   width: 100%;
   min-height: 100%;
+  padding: var(--e-4);
+  background: var(--cor-fundo);
 }
 </style>

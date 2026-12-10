@@ -178,3 +178,55 @@ test("HomeTodoList: Eventos e Posso doar sempre; Hemárcio só com token e homeH
   assert.match(source, /navigateTo\(/);
   assert.doesNotMatch(source, /🎉|🏆|✨|🏅|💔|😊|💖/u);
 });
+
+test("pages/index.vue compõe os blocos na ordem do plano e tira os componentes substituídos", () => {
+  const source = read("pages/index.vue");
+  const order = [
+    "UserProfileCompletionBanner",
+    "HomeGreeting",
+    "HomeStatusCard",
+    "HomeSummary",
+    "HomeNotices",
+    "UserLastDonation",
+    "HomeTodoList",
+  ];
+  let last = -1;
+  for (const name of order) {
+    const at = source.indexOf(`<${name}`);
+    assert.ok(at > last, `ordem ou ausência: ${name}`);
+    last = at;
+  }
+  for (const name of ["UserDescription", "UserDonationSummary", "CommonDonationCTAs"]) {
+    assert.doesNotMatch(source, new RegExp(`<${name}\\b`), name);
+  }
+  assert.match(source, /background:\s*var\(--cor-fundo\)/);
+});
+
+test("Description e DonationSummary saem; DonationCTAs fica porque pages/donations o usa", () => {
+  for (const file of [
+    "components/user/Description.vue",
+    "components/user/DonationSummary.vue",
+    "components/user/DonationSummaryMetric.vue",
+  ]) {
+    assert.ok(!exists(file), `ainda existe: ${file}`);
+  }
+  assert.ok(exists("components/common/DonationCTAs.vue"));
+});
+
+test("um único h1 na composição da tela Início", () => {
+  const pieces = [
+    "pages/index.vue",
+    "components/user/ProfileCompletionBanner.vue",
+    "components/home/HomeGreeting.vue",
+    "components/home/HomeStatusCard.vue",
+    "components/home/HomeSummary.vue",
+    "components/home/HomeNotices.vue",
+    "components/user/LastDonation.vue",
+    "components/home/HomeTodoList.vue",
+  ];
+  const total = pieces.reduce(
+    (count, file) => count + (read(file).match(/<h1[\s>]/g) || []).length,
+    0,
+  );
+  assert.equal(total, 1);
+});
