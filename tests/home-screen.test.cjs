@@ -75,3 +75,22 @@ test("o foco visível vem do globals.css e os componentes não o removem", () =>
     assert.doesNotMatch(read(file), /outline:\s*(none|0)\b/, file);
   }
 });
+
+test("HomeGreeting: avatar, Olá, nome, idade e gênero, chip de conquistas com AppChip", () => {
+  const file = "components/home/HomeGreeting.vue";
+  assert.ok(exists(file), `componente ausente: ${file}`);
+  const source = read(file);
+  assert.doesNotMatch(source, hex, file);
+  assert.match(source, /<AvatarWidget\s*\/>/);
+  assert.equal((source.match(/<h1[\s>]/g) || []).length, 1, "um único h1");
+  assert.match(source, /Olá,/);
+  assert.match(source, /userAge/);
+  assert.match(source, /userReadableGender/);
+  assert.match(source, /<AppChip/);
+  assert.match(source, /variant="accent"/);
+  assert.match(source, /to="\/achievements"/);
+  assert.match(source, /conquistas/);
+  assert.match(source, /--fonte-marca/);
+  assert.doesNotMatch(source, /🏅|🎉|🏆|✨/u);
+  assert.doesNotMatch(source, /avatar-cta-breathe/);
+});
