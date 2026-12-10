@@ -44,6 +44,10 @@ const rootAttrs = computed(() =>
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    background-color 80ms ease-out,
+    border-color 80ms ease-out,
+    transform 80ms ease-out;
 }
 
 .app-button--primary {
@@ -56,6 +60,40 @@ const rootAttrs = computed(() =>
   border-color: var(--cor-borda);
   background: transparent;
   color: var(--cor-texto);
+}
+
+.app-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.app-button--primary:not(:disabled):active {
+  border-color: var(--cor-sangue-forte);
+  background: var(--cor-sangue-forte);
+}
+
+.app-button--secondary:not(:disabled):active {
+  background: var(--cor-superficie-2);
+}
+
+@media (hover: hover) {
+  .app-button--primary:not(:disabled):hover {
+    border-color: var(--cor-sangue-forte);
+    background: var(--cor-sangue-forte);
+  }
+
+  .app-button--secondary:not(:disabled):hover {
+    background: var(--cor-superficie-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-button {
+    transition: none;
+  }
+
+  .app-button:not(:disabled):active {
+    transform: none;
+  }
 }
 
 .app-button__icone {

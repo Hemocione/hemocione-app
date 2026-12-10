@@ -45,6 +45,23 @@ const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
 .app-chip--link {
   min-height: var(--toque);
   cursor: pointer;
+  transition: filter 80ms ease-out;
+}
+
+.app-chip--link:active {
+  filter: brightness(0.96);
+}
+
+@media (hover: hover) {
+  .app-chip--link:hover {
+    filter: brightness(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-chip--link {
+    transition: none;
+  }
 }
 
 .app-chip__pilula {

@@ -55,6 +55,23 @@ const rootAttrs = computed(() =>
   text-align: left;
   text-decoration: none;
   cursor: pointer;
+  transition: background-color 80ms ease-out;
+}
+
+.app-list-row:active {
+  background: var(--cor-superficie-2);
+}
+
+@media (hover: hover) {
+  .app-list-row:hover {
+    background: var(--cor-superficie-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-list-row {
+    transition: none;
+  }
 }
 
 .app-list-row--default + .app-list-row--default {
