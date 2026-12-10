@@ -150,3 +150,15 @@ test("HomeNotices: itens novos e recompensa do perfil com a mesma regra, sem emo
   assert.doesNotMatch(source, /🎉|🏆|✨|🏅|💔|😊|💖/u);
   assert.doesNotMatch(source, /avatar-cta-breathe|@keyframes|animation:/);
 });
+
+test("LastDonation: h2, Ver todas como NuxtLink e sem o botão do Hemárcio", () => {
+  const source = read("components/user/LastDonation.vue");
+  assert.match(source, /<h2/);
+  assert.doesNotMatch(source, /<h4/);
+  assert.match(source, /<NuxtLink[^>]*to="\/donations"[^>]*>\s*Ver todas/);
+  assert.doesNotMatch(source, /@click="goToDonations"/);
+  assert.doesNotMatch(source, /hemarcio/i);
+  assert.doesNotMatch(source, /goRegisterDonation|goToEvents/);
+  assert.match(source, /<DonationCard/);
+  assert.match(source, /<CommonNoDonationsRegistered/);
+});
