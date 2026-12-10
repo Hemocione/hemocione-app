@@ -24,37 +24,46 @@ test("componentes base existem e não têm hex", () => {
   }
 });
 
-test("AppButton: alvo de 48 px, pílula, primário e secundário, NuxtLink com to", () => {
+test("AppButton: alvo de 48 px, pílula, variantes primary e secondary, NuxtLink com to", () => {
   const source = read("components/app/AppButton.vue");
   assert.match(source, /min-height:\s*var\(--toque\)/);
   assert.match(source, /border-radius:\s*var\(--raio-pilula\)/);
   assert.match(source, /resolveComponent\("NuxtLink"\)/);
   assert.match(source, /type:\s*"button"/);
-  assert.match(source, /"primario"/);
-  assert.match(source, /"secundario"/);
-  assert.match(source, /name="icone"/);
+  assert.match(source, /"primary"/);
+  assert.match(source, /"secondary"/);
+  assert.match(source, /name="icon"/);
 });
 
-test("AppListRow: linha de pelo menos 56 px, tom plasma, fim com seta e slots", () => {
+test("AppListRow: linha de pelo menos 56 px, tone accent, trailing e slots em inglês", () => {
   const source = read("components/app/AppListRow.vue");
   assert.match(source, /min-height:\s*3\.75rem/);
-  assert.match(source, /"plasma"/);
+  assert.match(source, /"accent"/);
   assert.match(source, /resolveComponent\("NuxtLink"\)/);
-  assert.match(source, /name="icone"/);
-  assert.match(source, /name="apoio"/);
-  assert.match(source, /name="fim"/);
+  assert.match(source, /name="icon"/);
+  assert.match(source, /name="subtitle"/);
+  assert.match(source, /name="trailing"/);
   assert.match(source, /M9 6l6 6-6 6/);
 });
 
-test("AppChip: variantes do protótipo e alvo de 48 px quando é link", () => {
+test("AppChip: variantes ready, accent e danger, alvo de 48 px quando é link", () => {
   const source = read("components/app/AppChip.vue");
-  for (const variant of ["apto", "plasma", "recusada"]) {
+  for (const variant of ["ready", "accent", "danger"]) {
     assert.match(source, new RegExp(`"${variant}"`), variant);
   }
   assert.match(source, /--cor-apto-fundo/);
   assert.match(source, /--cor-plasma-fundo/);
   assert.match(source, /--cor-hemacia/);
   assert.match(source, /min-height:\s*var\(--toque\)/);
+});
+
+test("props e slots dos componentes base estão em inglês", () => {
+  for (const file of BASE) {
+    const source = read(file);
+    assert.doesNotMatch(source, /\$slots\.(icone|apoio|fim)\b/, file);
+    assert.doesNotMatch(source, /name="(icone|apoio|fim)"/, file);
+    assert.doesNotMatch(source, /\b(variante|tom)\??:/, file);
+  }
 });
 
 test("o foco visível vem do globals.css e os componentes não o removem", () => {

@@ -2,10 +2,10 @@
   <component
     :is="rootTag"
     v-bind="rootAttrs"
-    :class="['app-button', `app-button--${variante}`]"
+    :class="['app-button', `app-button--${variant}`]"
   >
-    <span v-if="$slots.icone" class="app-button__icone" aria-hidden="true">
-      <slot name="icone" />
+    <span v-if="$slots.icon" class="app-button__icone" aria-hidden="true">
+      <slot name="icon" />
     </span>
     <span class="app-button__texto"><slot /></span>
   </component>
@@ -17,9 +17,9 @@ import { computed, resolveComponent } from "vue";
 const props = withDefaults(
   defineProps<{
     to?: string;
-    variante?: "primario" | "secundario";
+    variant?: "primary" | "secondary";
   }>(),
-  { variante: "primario" },
+  { variant: "primary" },
 );
 
 const NuxtLink = resolveComponent("NuxtLink");
@@ -46,13 +46,13 @@ const rootAttrs = computed(() =>
   cursor: pointer;
 }
 
-.app-button--primario {
+.app-button--primary {
   border-color: var(--cor-sangue);
   background: var(--cor-sangue);
   color: var(--cor-sobre-sangue);
 }
 
-.app-button--secundario {
+.app-button--secondary {
   border-color: var(--cor-borda);
   background: transparent;
   color: var(--cor-texto);

@@ -4,13 +4,13 @@
     v-bind="rootAttrs"
     :class="[
       'app-chip',
-      `app-chip--${variante}`,
+      `app-chip--${variant}`,
       { 'app-chip--link': Boolean(to) },
     ]"
   >
     <span class="app-chip__pilula">
-      <span v-if="$slots.icone" class="app-chip__icone" aria-hidden="true">
-        <slot name="icone" />
+      <span v-if="$slots.icon" class="app-chip__icone" aria-hidden="true">
+        <slot name="icon" />
       </span>
       <slot />
     </span>
@@ -23,9 +23,9 @@ import { computed, resolveComponent } from "vue";
 const props = withDefaults(
   defineProps<{
     to?: string;
-    variante?: "apto" | "plasma" | "recusada";
+    variant?: "ready" | "accent" | "danger";
   }>(),
-  { variante: "plasma" },
+  { variant: "accent" },
 );
 
 const NuxtLink = resolveComponent("NuxtLink");
@@ -59,17 +59,17 @@ const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
   white-space: nowrap;
 }
 
-.app-chip--apto .app-chip__pilula {
+.app-chip--ready .app-chip__pilula {
   background: var(--cor-apto-fundo);
   color: var(--cor-apto);
 }
 
-.app-chip--plasma .app-chip__pilula {
+.app-chip--accent .app-chip__pilula {
   background: var(--cor-plasma-fundo);
   color: var(--cor-plasma);
 }
 
-.app-chip--recusada .app-chip__pilula {
+.app-chip--danger .app-chip__pilula {
   background: var(--cor-hemacia);
   color: var(--cor-sangue-forte);
 }

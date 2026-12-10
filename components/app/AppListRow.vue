@@ -2,19 +2,19 @@
   <component
     :is="rootTag"
     v-bind="rootAttrs"
-    :class="['app-list-row', `app-list-row--${tom}`]"
+    :class="['app-list-row', `app-list-row--${tone}`]"
   >
-    <span v-if="$slots.icone" class="app-list-row__icone" aria-hidden="true">
-      <slot name="icone" />
+    <span v-if="$slots.icon" class="app-list-row__icone" aria-hidden="true">
+      <slot name="icon" />
     </span>
     <span class="app-list-row__texto">
       <span class="app-list-row__titulo"><slot /></span>
-      <span v-if="$slots.apoio" class="app-list-row__apoio">
-        <slot name="apoio" />
+      <span v-if="$slots.subtitle" class="app-list-row__apoio">
+        <slot name="subtitle" />
       </span>
     </span>
     <span class="app-list-row__fim" aria-hidden="true">
-      <slot name="fim">
+      <slot name="trailing">
         <svg viewBox="0 0 24 24" focusable="false"><path d="M9 6l6 6-6 6" /></svg>
       </slot>
     </span>
@@ -27,9 +27,9 @@ import { computed, resolveComponent } from "vue";
 const props = withDefaults(
   defineProps<{
     to?: string;
-    tom?: "padrao" | "plasma";
+    tone?: "default" | "accent";
   }>(),
-  { tom: "padrao" },
+  { tone: "default" },
 );
 
 const NuxtLink = resolveComponent("NuxtLink");
@@ -57,11 +57,11 @@ const rootAttrs = computed(() =>
   cursor: pointer;
 }
 
-.app-list-row--padrao + .app-list-row--padrao {
+.app-list-row--default + .app-list-row--default {
   border-top: 1px solid var(--cor-divisor);
 }
 
-.app-list-row--plasma {
+.app-list-row--accent {
   border-radius: var(--raio-bloco);
   background: var(--cor-plasma-fundo);
   color: var(--cor-plasma);
@@ -79,7 +79,7 @@ const rootAttrs = computed(() =>
   color: var(--cor-texto);
 }
 
-.app-list-row--plasma .app-list-row__icone {
+.app-list-row--accent .app-list-row__icone {
   background: transparent;
   color: inherit;
 }
@@ -109,7 +109,7 @@ const rootAttrs = computed(() =>
   color: var(--cor-texto-2);
 }
 
-.app-list-row--plasma .app-list-row__fim {
+.app-list-row--accent .app-list-row__fim {
   color: inherit;
 }
 
