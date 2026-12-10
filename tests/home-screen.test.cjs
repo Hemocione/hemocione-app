@@ -1,4 +1,4 @@
-// Início (etapa 4): verificações de fonte dos componentes base e da tela.
+// Início: verificações de fonte dos componentes base e da tela.
 // Mesmo estilo de tests/app-bottom-bar.test.cjs.
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
@@ -179,7 +179,7 @@ test("HomeTodoList: Eventos e Posso doar sempre; Hemárcio só com token e homeH
   assert.doesNotMatch(source, /🎉|🏆|✨|🏅|💔|😊|💖/u);
 });
 
-test("pages/index.vue compõe os blocos na ordem do plano e tira os componentes substituídos", () => {
+test("pages/index.vue compõe os blocos na ordem da tela e tira os componentes substituídos", () => {
   const source = read("pages/index.vue");
   const order = [
     "UserProfileCompletionBanner",
