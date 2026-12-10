@@ -101,11 +101,11 @@ const accessibleName = computed(() => {
 
 .donation-row__label {
   max-width: 100%;
-  overflow: hidden;
+  min-width: 0;
   color: var(--cor-texto);
   font: 700 var(--t-2) / 1.3 var(--fonte-texto);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .donation-row__provider {

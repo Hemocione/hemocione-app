@@ -68,6 +68,15 @@ test("DonationRow: linha inteira é NuxtLink para o detalhe", () => {
   assert.match(source, /formatLongDate/);
 });
 
+test("DonationRow: o nome do local quebra em vez de ser cortado", () => {
+  const source = read("components/donation/DonationRow.vue");
+  assert.doesNotMatch(source, /text-overflow:\s*ellipsis/);
+  assert.doesNotMatch(source, /white-space:\s*nowrap/);
+  assert.match(source, /white-space:\s*normal/);
+  assert.match(source, /overflow-wrap:\s*anywhere/);
+  assert.match(source, /min-width:\s*0/);
+});
+
 test("AchievementRow: continua sem link e mostra o texto da conquista", () => {
   const file = "components/donation/AchievementRow.vue";
   assert.ok(exists(file), `componente ausente: ${file}`);
