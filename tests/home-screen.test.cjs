@@ -162,3 +162,19 @@ test("LastDonation: h2, Ver todas como NuxtLink e sem o botão do Hemárcio", ()
   assert.match(source, /<DonationCard/);
   assert.match(source, /<CommonNoDonationsRegistered/);
 });
+
+test("HomeTodoList: Eventos e Posso doar sempre; Hemárcio só com token e homeHemarcioCta(status)", () => {
+  const file = "components/home/HomeTodoList.vue";
+  assert.ok(exists(file), `componente ausente: ${file}`);
+  const source = read(file);
+  assert.doesNotMatch(source, hex, file);
+  assert.match(source, /<h2/);
+  assert.match(source, /Para fazer agora/);
+  assert.match(source, /<AppListRow/);
+  assert.match(source, /to="\/events"/);
+  assert.match(source, /to="\/can-donate"/);
+  assert.match(source, /homeHemarcioCta\(userStore\.userDonationStatus\?\.status\)/);
+  assert.match(source, /v-if="userStore\.token"/);
+  assert.match(source, /navigateTo\(/);
+  assert.doesNotMatch(source, /🎉|🏆|✨|🏅|💔|😊|💖/u);
+});
