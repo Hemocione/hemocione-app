@@ -204,8 +204,6 @@ const submitForm = async () => {
     });
     donationRegistered.value = true;
     scheduleReviewPrompt();
-    await nextTick();
-    footerButton.value?.$el?.focus();
   } catch (error) {
     let errorMessage =
       "Erro ao registrar doação. Por favor, tente novamente mais tarde.";
@@ -221,6 +219,11 @@ const submitForm = async () => {
     });
   } finally {
     loading.value = false;
+  }
+
+  if (donationRegistered.value) {
+    await nextTick();
+    footerButton.value?.$el?.focus();
   }
 };
 
