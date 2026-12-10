@@ -11,11 +11,7 @@
         </h2>
         <p class="home-status__subtitle">{{ view.subtitle }}</p>
       </div>
-      <HomeDrop
-        :full="view.full"
-        :tone="view.tone"
-        :label="view.dropLabel"
-      />
+      <HomeDrop :variant="view.drop" />
     </div>
     <div class="home-status__actions">
       <AppButton

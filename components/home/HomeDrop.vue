@@ -1,10 +1,9 @@
 <template>
   <svg
     class="home-drop"
-    :class="`home-drop--${tone}`"
+    :class="`home-drop--${variant}`"
     viewBox="0 0 92 118"
-    role="img"
-    :aria-label="label"
+    aria-hidden="true"
     focusable="false"
   >
     <defs>
@@ -13,7 +12,7 @@
       </clipPath>
     </defs>
     <path class="home-drop__body" :d="SHAPE" />
-    <g v-if="full" clip-path="url(#home-drop-shape)">
+    <g v-if="variant === 'full'" clip-path="url(#home-drop-shape)">
       <rect class="home-drop__liquid" x="0" y="22" width="92" height="96" />
       <path class="home-drop__wave" d="M0 24q11-7 23 0t23 0 23 0 23 0v-6H0z" />
     </g>
@@ -24,11 +23,9 @@
 <script setup lang="ts">
 withDefaults(
   defineProps<{
-    full?: boolean;
-    tone?: "ready" | "neutral";
-    label: string;
+    variant?: "empty" | "full" | "paused";
   }>(),
-  { full: false, tone: "neutral" },
+  { variant: "empty" },
 );
 
 const SHAPE = "M46 4s40 44 40 70a40 40 0 0 1-80 0C6 48 46 4 46 4z";
@@ -39,7 +36,7 @@ const SHAPE = "M46 4s40 44 40 70a40 40 0 0 1-80 0C6 48 46 4 46 4z";
   display: block;
   flex: none;
   box-sizing: border-box;
-  width: 5rem;
+  width: clamp(3.5rem, 22vw, 5rem);
   height: auto;
   aspect-ratio: 92 / 118;
   overflow: visible;
@@ -63,7 +60,11 @@ const SHAPE = "M46 4s40 44 40 70a40 40 0 0 1-80 0C6 48 46 4 46 4z";
   stroke-width: 3;
 }
 
-.home-drop--ready .home-drop__outline {
+.home-drop--full .home-drop__outline {
   stroke: var(--cor-apto);
+}
+
+.home-drop--paused .home-drop__body {
+  fill: var(--cor-hemacia);
 }
 </style>

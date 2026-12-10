@@ -10,6 +10,8 @@ export type HomeStatusState =
   | "unable-to-donate"
   | "pending-review";
 
+export type HomeDropVariant = "empty" | "full" | "paused";
+
 export interface HomeAction {
   label: string;
   to?: string;
@@ -20,8 +22,7 @@ export interface HomeAction {
 export interface HomeStatusView {
   state: HomeStatusState;
   tone: "ready" | "neutral";
-  full: boolean;
-  dropLabel: string;
+  drop: HomeDropVariant;
   title: string;
   subtitle: string;
   actions: HomeAction[];
@@ -44,6 +45,10 @@ const MONTHS = [
   "dezembro",
 ];
 const TRAILING_EMOJI = /(\s*\p{Extended_Pictographic}️?)+\s*$/u;
+const INTERVAL_LABEL =
+  /^Última doação há (\d+) (?:dia|dias) - você ainda não pode doar novamente\.$/u;
+const NEVER_DONATED_SUBTITLE =
+  "Uma doação pode ajudar até 4 pessoas. Veja onde doar.";
 
 const isRealDay = ({ year, month, day }: CalendarDay): boolean => {
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -176,6 +181,16 @@ function ableSubtitle(
   return `Sua última doação foi há ${days} ${unit}, em ${formatLongDate(donation)}.`;
 }
 
+function unableSubtitle(label: string): string {
+  const text = stripTrailingEmoji(label).trim();
+  const match = INTERVAL_LABEL.exec(text);
+  if (!match) return text;
+
+  const days = Number(match[1]);
+  const unit = days === 1 ? "dia" : "dias";
+  return `Você doou há ${days} ${unit}. O intervalo entre doações ainda não terminou.`;
+}
+
 export function homeStatusView({
   status,
   label,
@@ -190,12 +205,15 @@ export function homeStatusView({
   now?: Date;
 }): HomeStatusView {
   const pending = calendarDay(pendingDonationDate);
-  if (pending && pendingNewerThanConfirmed(pendingDonationDate, confirmedDonationDate)) {
+  const pendingIsNewer = pendingNewerThanConfirmed(
+    pendingDonationDate,
+    confirmedDonationDate,
+  );
+  if (pending && pendingIsNewer) {
     return {
       state: "pending-review",
       tone: "neutral",
-      full: false,
-      dropLabel: "Doação aguardando confirmação",
+      drop: "empty",
       title: `Confirme sua doação de ${formatLongDate(pending)}`,
       subtitle:
         "Você fez esta doação? Confirme para ela contar nas suas doações.",
@@ -213,13 +231,16 @@ export function homeStatusView({
     return {
       state: "able-to-donate",
       tone: "ready",
-      full: true,
-      dropLabel: "Intervalo entre doações completo",
+      drop: "full",
       title: "Você já pode doar",
       subtitle: ableSubtitle(label, confirmedDonationDate, now),
       actions: [
         { label: "Onde doar", to: "/where", variant: "primary" },
-        { label: "Registrar", to: "/donations/new", variant: "secondary" },
+        {
+          label: "Registrar doação",
+          to: "/donations/new",
+          variant: "secondary",
+        },
       ],
     };
   }
@@ -228,13 +249,16 @@ export function homeStatusView({
     return {
       state: "never-donated",
       tone: "neutral",
-      full: false,
-      dropLabel: "Nenhuma doação registrada",
+      drop: "empty",
       title: "Faça sua primeira doação",
-      subtitle: stripTrailingEmoji(label),
+      subtitle: NEVER_DONATED_SUBTITLE,
       actions: [
         { label: "Onde doar", to: "/where", variant: "primary" },
-        { label: "Registrar", to: "/donations/new", variant: "secondary" },
+        {
+          label: "Registrar doação",
+          to: "/donations/new",
+          variant: "secondary",
+        },
       ],
     };
   }
@@ -242,10 +266,15 @@ export function homeStatusView({
   return {
     state: "unable-to-donate",
     tone: "neutral",
-    full: false,
-    dropLabel: "Intervalo entre doações em andamento",
+    drop: "paused",
     title: "Ainda não pode doar",
-    subtitle: stripTrailingEmoji(label),
-    actions: [{ label: "Registrar", to: "/donations/new", variant: "primary" }],
+    subtitle: unableSubtitle(label),
+    actions: [
+      {
+        label: "Registrar doação",
+        to: "/donations/new",
+        variant: "secondary",
+      },
+    ],
   };
 }

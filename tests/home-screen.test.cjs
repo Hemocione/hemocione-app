@@ -95,7 +95,7 @@ test("HomeGreeting: avatar, Olá, nome, idade e gênero, chip de conquistas com 
   assert.doesNotMatch(source, /avatar-cta-breathe/);
 });
 
-test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota role img, sem animação", () => {
+test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota decorativa, sem animação", () => {
   const card = "components/home/HomeStatusCard.vue";
   const drop = "components/home/HomeDrop.vue";
   for (const file of [card, drop]) {
@@ -110,11 +110,13 @@ test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota role img, sem
   assert.match(cardSource, /aria-labelledby/);
   assert.match(cardSource, /<h2/);
   assert.match(cardSource, /<HomeDrop/);
+  assert.match(cardSource, /:variant="view\.drop"/);
   assert.match(cardSource, /<AppButton/);
   assert.match(cardSource, /useUserStore/);
   assert.match(cardSource, /confirmedLastDonation/);
-  assert.match(read(drop), /role="img"/);
-  assert.match(read(drop), /:aria-label="label"/);
+  assert.match(read(drop), /aria-hidden="true"/);
+  assert.match(read(drop), /clamp\(3\.5rem, 22vw, 5rem\)/);
+  assert.doesNotMatch(read(drop), /role="img"|:aria-label="label"/);
 });
 
 test("HomeSummary: três números em grupo com nome, sem img e sem caixa-alta", () => {

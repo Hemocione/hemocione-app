@@ -209,14 +209,13 @@ describe('homeStatusView', () => {
     expect(view).toMatchObject({
       state: 'able-to-donate',
       tone: 'ready',
-      full: true,
-      dropLabel: 'Intervalo entre doações completo',
+      drop: 'full',
       title: 'Você já pode doar',
       subtitle: 'Sua última doação foi há 39 dias, em 1 de novembro.',
     })
     expect(view.actions).toEqual([
       { label: 'Onde doar', to: '/where', variant: 'primary' },
-      { label: 'Registrar', to: '/donations/new', variant: 'secondary' },
+      { label: 'Registrar doação', to: '/donations/new', variant: 'secondary' },
     ])
   })
 
@@ -250,7 +249,7 @@ describe('homeStatusView', () => {
     expect(view.subtitle).toBe('Última doação há 39 dias - você já pode doar novamente!')
   })
 
-  it('nunca doou: título, apoio da store e as duas ações com Onde doar primary', () => {
+  it('nunca doou: título, apoio próprio e as duas ações com Onde doar primary', () => {
     const view = homeStatusView({
       status: 'never-donated',
       label: 'Nunca doou sangue - doe pela primeira vez e salve 4 vidas! 😊',
@@ -260,18 +259,17 @@ describe('homeStatusView', () => {
     expect(view).toMatchObject({
       state: 'never-donated',
       tone: 'neutral',
-      full: false,
-      dropLabel: 'Nenhuma doação registrada',
+      drop: 'empty',
       title: 'Faça sua primeira doação',
-      subtitle: 'Nunca doou sangue - doe pela primeira vez e salve 4 vidas!',
+      subtitle: 'Uma doação pode ajudar até 4 pessoas. Veja onde doar.',
     })
     expect(view.actions).toEqual([
       { label: 'Onde doar', to: '/where', variant: 'primary' },
-      { label: 'Registrar', to: '/donations/new', variant: 'secondary' },
+      { label: 'Registrar doação', to: '/donations/new', variant: 'secondary' },
     ])
   })
 
-  it('ainda não pode doar: título, apoio da store e só Registrar primary', () => {
+  it('ainda não pode doar: título, apoio da store e Registrar doação secondary', () => {
     const view = homeStatusView({
       status: 'unable-to-donate',
       label: 'Você doou sangue nas últimas 24 horas. Obrigado por ajudar a salvar vidas! 💖',
@@ -281,14 +279,60 @@ describe('homeStatusView', () => {
     expect(view).toMatchObject({
       state: 'unable-to-donate',
       tone: 'neutral',
-      full: false,
-      dropLabel: 'Intervalo entre doações em andamento',
+      drop: 'paused',
       title: 'Ainda não pode doar',
       subtitle: 'Você doou sangue nas últimas 24 horas. Obrigado por ajudar a salvar vidas!',
     })
     expect(view.actions).toEqual([
-      { label: 'Registrar', to: '/donations/new', variant: 'primary' },
+      { label: 'Registrar doação', to: '/donations/new', variant: 'secondary' },
     ])
+  })
+
+  it('não pode doar no intervalo: frase própria e 1 dia no singular', () => {
+    const view = homeStatusView({
+      status: 'unable-to-donate',
+      label: 'Última doação há 1 dia - você ainda não pode doar novamente. 💔',
+      confirmedDonationDate: '2026-12-09T15:00:00.000Z',
+      now,
+    })
+    expect(view.subtitle).toBe(
+      'Você doou há 1 dia. O intervalo entre doações ainda não terminou.',
+    )
+  })
+
+  it('não pode doar no intervalo: frase própria no plural', () => {
+    const view = homeStatusView({
+      status: 'unable-to-donate',
+      label: 'Última doação há 10 dias - você ainda não pode doar novamente. 💔',
+      confirmedDonationDate: '2026-11-30T15:00:00.000Z',
+      now,
+    })
+    expect(view.subtitle).toBe(
+      'Você doou há 10 dias. O intervalo entre doações ainda não terminou.',
+    )
+  })
+
+  it('não pode doar no limite anual: mantém a frase da store sem emoji', () => {
+    const view = homeStatusView({
+      status: 'unable-to-donate',
+      label:
+        'Você já doou 4 vezes no período de 1 ano - você ainda não pode doar novamente. 💔',
+      confirmedDonationDate: '2026-12-10T15:00:00.000Z',
+      now,
+    })
+    expect(view.subtitle).toBe(
+      'Você já doou 4 vezes no período de 1 ano - você ainda não pode doar novamente.',
+    )
+  })
+
+  it('não pode doar com rótulo desconhecido: cai no texto da store sem emoji', () => {
+    const view = homeStatusView({
+      status: 'unable-to-donate',
+      label: 'Texto novo da store, sem casar com o padrão. 🩸',
+      confirmedDonationDate: '2026-12-10T15:00:00.000Z',
+      now,
+    })
+    expect(view.subtitle).toBe('Texto novo da store, sem casar com o padrão.')
   })
 
   it('doação pendente mais nova: estado pending-review, data por extenso e Ver doação', () => {
@@ -302,8 +346,7 @@ describe('homeStatusView', () => {
     expect(view).toMatchObject({
       state: 'pending-review',
       tone: 'neutral',
-      full: false,
-      dropLabel: 'Doação aguardando confirmação',
+      drop: 'empty',
       title: 'Confirme sua doação de 8 de dezembro',
       subtitle: 'Você fez esta doação? Confirme para ela contar nas suas doações.',
     })
