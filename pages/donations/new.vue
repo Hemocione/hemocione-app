@@ -74,7 +74,9 @@
     <AppActionFooter>
       <AppButton
         ref="footerButton"
-        :disabled="!donationRegistered && !canRegister"
+        class="footer-button"
+        :class="{ 'is-loading': loading }"
+        :disabled="loading || (!donationRegistered && !canRegister)"
         :aria-busy="loading ? 'true' : undefined"
         @click="handleClick"
         >{{ buttonText }}</AppButton
@@ -360,5 +362,12 @@ watch(
   margin: 0;
   color: var(--cor-texto);
   font: 700 var(--t-4) / 1.3 var(--fonte-texto);
+}
+
+.footer-button.is-loading:disabled {
+  border-color: var(--cor-sangue);
+  background: var(--cor-sangue);
+  color: var(--cor-sobre-sangue);
+  cursor: progress;
 }
 </style>

@@ -159,6 +159,17 @@ test("AppActionFooter: rodapé fixo com safe area e tokens", () => {
   assert.match(footer, /width: 100%/);
 });
 
+test("Registrar: o botão fica ocupado durante o envio", () => {
+  const page = read("pages/donations/new.vue");
+  assert.match(
+    page,
+    /:disabled="loading \|\| \(!donationRegistered && !canRegister\)"/,
+  );
+  assert.match(page, /:class="\{ 'is-loading': loading \}"/);
+  assert.match(page, /\.footer-button\.is-loading:disabled/);
+  assert.match(page, /:aria-busy="loading \? 'true' : undefined"/);
+});
+
 test("AppButton: o estado desabilitado é visível", () => {
   const button = read("components/app/AppButton.vue");
   assert.match(button, /\.app-button:disabled\s*\{/);
