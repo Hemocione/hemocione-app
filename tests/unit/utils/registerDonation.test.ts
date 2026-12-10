@@ -230,6 +230,25 @@ describe("canSubmit", () => {
     ).toBe(false);
   });
 
+  it("bloqueia data que não existe no calendário", () => {
+    expect(
+      canSubmit({
+        bankName: "Hemocentro Regional Centro",
+        notFound: false,
+        date: "2026-02-30",
+        now: lateNight,
+      }),
+    ).toBe(false);
+    expect(
+      canSubmit({
+        bankName: "Hemocentro Regional Centro",
+        notFound: false,
+        date: "2026-13-01",
+        now: lateNight,
+      }),
+    ).toBe(false);
+  });
+
   it("libera com 'não encontrei' e texto livre, e bloqueia com texto vazio", () => {
     expect(
       canSubmit({

@@ -119,6 +119,7 @@ export function canSubmit({
   ...label
 }: CanSubmitInput): boolean {
   if (!date) return false;
+  if (!inputDay(date)) return false;
   if (isFutureDay(date, now)) return false;
   return donationLabel(label) !== null;
 }
