@@ -1,75 +1,82 @@
 <template>
-  <div class="year-wrapper">
-    <h4
-      :class="{
-        year: true,
-        'first-year': props.isFirst,
-        'middle-year': !props.isFirst && !props.isLast,
-      }"
-    >
-      {{ year }}
-    </h4>
-    <div class="donations">
-      <div class="donation-wrapper" v-for="(item, index) in items">
-        <DonationCard v-if="item.type === 'donation'" :donation="item.data" />
-        <DonationAchievementTimelineCard
-          v-else-if="item.type === 'achievement'"
-          :achievement="item.data"
+  <section class="year-group" :aria-labelledby="titleId">
+    <h2 :id="titleId" class="year-group__title">
+      {{ group.year }}
+      <span class="year-group__count">{{ countLabel }}</span>
+    </h2>
+    <div class="year-group__list">
+      <div
+        v-for="item in group.items"
+        :key="itemKey(item)"
+        class="year-group__item"
+      >
+        <DonationRow
+          v-if="item.type === 'donation'"
+          :donation="item.donation"
+          :day="item.day"
         />
-        <div v-if="!isLastItem(index)" class="vertical-line" />
+        <AchievementRow
+          v-else
+          :achievement="item.achievement"
+          :day="item.day"
+        />
       </div>
     </div>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import type { TimelineItem } from "~/types/timeline";
+import { computed } from "vue";
+import type { DonationYearGroup, HistoryItem } from "~/utils/donationHistory";
 
 const props = defineProps<{
-  year: string;
-  items: TimelineItem[];
-  isLast: boolean;
-  isFirst: boolean;
+  group: DonationYearGroup;
 }>();
 
-const isLastItem = (index: number) => {
-  return index === props.items.length - 1;
-};
+const titleId = computed(() => `year-${props.group.year}`);
+
+const countLabel = computed(() =>
+  props.group.confirmedCount === 1
+    ? "1 doação"
+    : `${props.group.confirmedCount} doações`,
+);
+
+const itemKey = (item: HistoryItem) =>
+  item.type === "donation"
+    ? `donation-${item.donation.id}`
+    : `achievement-${item.achievement.id}`;
 </script>
 
 <style scoped>
-.year {
-  font-size: 0.85rem;
-  font-weight: normal;
-  width: calc(100% - (2 * var(--year-margin-base)));
-  text-align: center;
+.year-group {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  box-sizing: border-box;
   flex-direction: column;
-  height: 2.5rem;
-  border-left: var(--history-vertical-line-width) solid
-    var(--hemo-color-primary);
-  color: var(--black-80);
-  margin: 0 var(--year-margin-base);
-}
-
-.year-wrapper {
+  gap: var(--e-2);
   width: 100%;
 }
 
-.vertical-line {
-  width: var(--history-vertical-line-width);
-  height: 1.5rem;
-  margin-left: var(--year-margin-base);
-  background-color: var(--hemo-color-primary);
-  flex-grow: 1;
+.year-group__title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--e-2);
+  margin: 0;
+  color: var(--cor-texto);
+  font: 800 var(--t-4) / 1 var(--fonte-marca);
 }
 
-.first-year {
-  border-left: var(--history-vertical-line-width) dotted
-    var(--hemo-color-primary);
-  justify-content: flex-start;
-  height: 1.5rem;
+.year-group__count {
+  color: var(--cor-texto-2);
+  font: 600 var(--t-2) / 1.3 var(--fonte-texto);
+}
+
+.year-group__list {
+  overflow: hidden;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-superficie);
+}
+
+.year-group__item + .year-group__item {
+  border-top: 1px solid var(--cor-divisor);
 }
 </style>

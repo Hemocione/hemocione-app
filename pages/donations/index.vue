@@ -1,111 +1,110 @@
 <template>
   <div class="main">
-    <CommonBackHeader
-      title="Histórico de Doações"
-      iconDirection="left"
-      :custom-path="'/'"
-    />
-    <div class="alert-wrapper" v-if="pendingReviewDonationsCount">
-      <DonationPendingReviewAlert />
+    <div class="header">
+      <h1 class="title">Doações</h1>
+      <AppButton to="/donations/new">
+        <template #icon>
+          <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </template>
+        Registrar
+      </AppButton>
     </div>
-    <div class="donations-wrapper" v-if="confirmedDonations.length">
+    <AppListRow
+      v-if="pendingDonations.length"
+      tone="accent"
+      to="/donations/pending"
+    >
+      <template #icon>
+        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </template>
+      {{ pendingNoticeText(pendingDonations.length) }}
+    </AppListRow>
+    <div class="donations-wrapper" v-if="!historyEmpty">
       <DonationYearGrouping
-        v-for="(year, index) in sortedYears"
-        :key="year"
-        :year="year"
-        :is-last="index === sortedYears.length - 1"
-        :is-first="index === 0"
-        :items="itemsGroupedByYear[year]"
+        v-for="group in yearGroups"
+        :key="group.year"
+        :group="group"
       />
-      <div class="ending-wrapper">
-        <div class="ending-line-with-dot">
-          <div class="vertical-line" />
-          <div class="ending-dot" />
-        </div>
-        <div class="ending-text">{{ endingText }}</div>
-      </div>
+      <p v-if="closingText" class="closing-text">{{ closingText }}</p>
     </div>
     <div v-else class="no-donations-wrapper">
       <CommonNoDonationsRegistered />
       <CommonDonationCTAs />
     </div>
-    <RegisterDonationFooter v-if="confirmedDonations.length" />
   </div>
 </template>
 
 <style scoped>
-.ending-line-with-dot {
-  margin-bottom: 0.8rem;
+.main {
   position: relative;
-}
-
-.ending-dot {
-  width: 10px;
-  height: 10px;
-  background-color: var(--hemo-color-primary);
-  border-radius: 50%;
-  position: absolute;
-  bottom: 0;
-  right: -4px;
-}
-
-.vertical-line {
-  width: var(--history-vertical-line-width);
-  height: 3.5rem;
-  margin-left: var(--year-margin-base);
-  background-color: var(--hemo-color-primary);
-  flex-grow: 1;
-}
-
-.ending-wrapper {
   display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  width: 100%;
-  font-size: 0.8rem;
-  color: var(--black-80);
-}
-
-.no-donations-wrapper {
-  display: flex;
+  box-sizing: border-box;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: var(--e-5);
   width: 100%;
-  height: 100%;
-  flex-grow: 1;
-  padding: 1rem;
+  min-height: 100%;
+  padding: var(--e-4);
+  background: var(--cor-fundo);
+}
+
+.header {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--e-3);
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  color: var(--cor-texto);
+  font: 800 var(--t-4) / 1 var(--fonte-marca);
 }
 
 .donations-wrapper {
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
-  align-items: center;
+  gap: var(--e-5);
   width: 100%;
-  flex-grow: 1;
-  padding: 0 1rem 2rem 1rem;
-}
-.main {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  min-height: 100%;
 }
 
-.alert-wrapper {
+.closing-text {
+  margin: 0;
+  color: var(--cor-texto-2);
+  font: 400 var(--t-2) / 1.4 var(--fonte-texto);
+}
+
+.no-donations-wrapper {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--e-4);
   width: 100%;
-  padding: 0 1rem;
+  height: 100%;
+  flex-grow: 1;
+  padding: var(--e-4);
 }
 </style>
 
 <script setup lang="ts">
 import { useUserStore } from "@/stores/user";
-import { useAvatarStore, type Achievement } from "@/stores/avatar";
-import type { TimelineItem } from "~/types/timeline";
+import { useAvatarStore } from "@/stores/avatar";
 import { storeToRefs } from "pinia";
+import {
+  groupDonationsByYear,
+  historyClosingText,
+  pendingNoticeText,
+} from "~/utils/donationHistory";
+
 definePageMeta({
   bottomBar: true,
   pageTransition: {
@@ -113,6 +112,7 @@ definePageMeta({
     mode: "out-in",
   },
 });
+
 const userStore = useUserStore();
 const avatarStore = useAvatarStore();
 const { pendingDonations, confirmedDonations } = storeToRefs(userStore);
@@ -122,62 +122,22 @@ onMounted(() => {
   void avatarStore.fetchAchievements();
 });
 
-const pendingReviewDonationsCount = computed(
-  () => pendingDonations.value.length
+const historyEmpty = computed(
+  () =>
+    confirmedDonations.value.length === 0 && pendingDonations.value.length === 0
 );
 
-// Merges confirmed donations and unlocked achievements into a single
-// chronological timeline. There is no backend link between a donation and an
-// achievement, so both lists are interleaved purely by their own dates.
-const timelineItems = computed<TimelineItem[]>(() => {
-  const donationItems: TimelineItem[] = confirmedDonations.value.map(
-    (donation) => ({
-      type: "donation",
-      date: new Date(Date.parse(String(donation.donationDate))),
-      data: donation,
-    })
-  );
-  const achievementItems: TimelineItem[] = achievements.value
-    .filter(
-      (achievement): achievement is Achievement & { unlockedAt: string } =>
-        achievement.unlocked && !!achievement.unlockedAt
-    )
-    .map((achievement) => ({
-      type: "achievement",
-      date: new Date(Date.parse(achievement.unlockedAt)),
-      data: achievement,
-    }));
-
-  return [...donationItems, ...achievementItems];
-});
-
-const itemsGroupedByYear = computed(() => {
-  const groups: Record<string, TimelineItem[]> = {};
-  for (const item of timelineItems.value) {
-    const year = String(item.date.getFullYear());
-    if (!groups[year]) {
-      groups[year] = [];
-    }
-    groups[year].push(item);
-  }
-  // Each year's items are sorted independently and explicitly, since the
-  // merge doesn't assume donations/achievements arrive pre-sorted.
-  for (const year of Object.keys(groups)) {
-    groups[year].sort((a, b) => b.date.getTime() - a.date.getTime());
-  }
-  return groups;
-});
-
-const sortedYears = computed(() =>
-  Object.keys(itemsGroupedByYear.value).sort((a, b) => Number(b) - Number(a))
+const yearGroups = computed(() =>
+  groupDonationsByYear({
+    donations: [
+      ...confirmedDonations.value,
+      ...pendingDonations.value,
+    ],
+    achievements: achievements.value,
+  })
 );
 
-const endingText = computed(() => {
-  if (!confirmedDonations.value.length) return "";
-
-  const savedLives = confirmedDonations.value.length * 4;
-  const donationsText =
-    confirmedDonations.value.length === 1 ? "doação" : "doações";
-  return `Parabéns! Você já realizou ${confirmedDonations.value.length} ${donationsText} de sangue e salvou até ${savedLives} vidas. Continue doando e ajudando a salvar vidas 🥰`;
-});
+const closingText = computed(() =>
+  historyClosingText(confirmedDonations.value.length)
+);
 </script>
