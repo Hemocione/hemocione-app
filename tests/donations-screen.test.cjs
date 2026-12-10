@@ -87,7 +87,7 @@ test("lista por ano: h2 com a contagem de confirmadas e bloco de superfície", (
   assert.match(source, /--cor-superficie/);
   assert.match(source, /--cor-divisor/);
   assert.match(source, /<DonationRow/);
-  assert.match(source, /<AchievementRow/);
+  assert.match(source, /<DonationAchievementRow/);
 });
 
 test("componentes novos e a tela não usam hex nem emoji", () => {

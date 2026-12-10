@@ -15,7 +15,7 @@
           :donation="item.donation"
           :day="item.day"
         />
-        <AchievementRow
+        <DonationAchievementRow
           v-else
           :achievement="item.achievement"
           :day="item.day"
