@@ -133,3 +133,20 @@ test("HomeSummary: três números em grupo com nome, sem img e sem caixa-alta", 
   assert.doesNotMatch(source, /text-transform:\s*uppercase/);
   assert.doesNotMatch(source, /🎉|💔|💖|😊|🏆|✨|🏅/u);
 });
+
+test("HomeNotices: itens novos e recompensa do perfil com a mesma regra, sem emoji nem animação", () => {
+  const file = "components/home/HomeNotices.vue";
+  assert.ok(exists(file), `componente ausente: ${file}`);
+  const source = read(file);
+  assert.doesNotMatch(source, hex, file);
+  assert.match(source, /<AppListRow/);
+  assert.match(source, /tone="accent"/);
+  assert.match(source, /unseenItemsText/);
+  assert.match(source, /openEditor\(/);
+  assert.match(source, /unseenItems\.value\.length === 0/);
+  assert.match(source, /cadastro_completo/);
+  assert.match(source, /to="\/account"/);
+  assert.match(source, /<svg/);
+  assert.doesNotMatch(source, /🎉|🏆|✨|🏅|💔|😊|💖/u);
+  assert.doesNotMatch(source, /avatar-cta-breathe|@keyframes|animation:/);
+});
