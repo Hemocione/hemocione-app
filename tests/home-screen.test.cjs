@@ -94,3 +94,25 @@ test("HomeGreeting: avatar, Olá, nome, idade e gênero, chip de conquistas com 
   assert.doesNotMatch(source, /🏅|🎉|🏆|✨/u);
   assert.doesNotMatch(source, /avatar-cta-breathe/);
 });
+
+test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota role img, sem animação", () => {
+  const card = "components/home/HomeStatusCard.vue";
+  const drop = "components/home/HomeDrop.vue";
+  for (const file of [card, drop]) {
+    assert.ok(exists(file), `componente ausente: ${file}`);
+    const source = read(file);
+    assert.doesNotMatch(source, hex, file);
+    assert.doesNotMatch(source, /@keyframes|animation:/, file);
+    assert.doesNotMatch(source, /🎉|💔|💖|😊|🏆|✨|🏅/u, file);
+  }
+  const cardSource = read(card);
+  assert.match(cardSource, /homeStatusView/);
+  assert.match(cardSource, /aria-labelledby/);
+  assert.match(cardSource, /<h2/);
+  assert.match(cardSource, /<HomeDrop/);
+  assert.match(cardSource, /<AppButton/);
+  assert.match(cardSource, /useUserStore/);
+  assert.match(cardSource, /confirmedLastDonation/);
+  assert.match(read(drop), /role="img"/);
+  assert.match(read(drop), /:aria-label="label"/);
+});
