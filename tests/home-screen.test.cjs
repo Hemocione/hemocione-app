@@ -116,3 +116,20 @@ test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota role img, sem
   assert.match(read(drop), /role="img"/);
   assert.match(read(drop), /:aria-label="label"/);
 });
+
+test("HomeSummary: três números em grupo com nome, sem img e sem caixa-alta", () => {
+  const file = "components/home/HomeSummary.vue";
+  assert.ok(exists(file), `componente ausente: ${file}`);
+  const source = read(file);
+  assert.doesNotMatch(source, hex, file);
+  assert.match(source, /role="group"/);
+  assert.match(source, /aria-label="Seu resumo"/);
+  assert.doesNotMatch(source, /<img/);
+  assert.match(source, /totalDonations/);
+  assert.match(source, /bloodType/);
+  assert.match(source, /livesSaved/);
+  assert.match(source, /tipo sanguíneo/);
+  assert.match(source, /vidas ajudadas/);
+  assert.doesNotMatch(source, /text-transform:\s*uppercase/);
+  assert.doesNotMatch(source, /🎉|💔|💖|😊|🏆|✨|🏅/u);
+});
