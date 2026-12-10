@@ -159,6 +159,13 @@ test("AppActionFooter: rodapé fixo com safe area e tokens", () => {
   assert.match(footer, /width: 100%/);
 });
 
+test("AppButton: o estado desabilitado é visível", () => {
+  const button = read("components/app/AppButton.vue");
+  assert.match(button, /\.app-button:disabled\s*\{/);
+  assert.match(button, /cursor:\s*not-allowed/);
+  assert.match(button, /var\(--cor-superficie-2\)/);
+});
+
 test("Registrar: nenhum hex nem emoji nos arquivos novos", () => {
   for (const file of NEW_FILES) {
     const source = read(file);
