@@ -125,25 +125,20 @@
         </section>
       </ElForm>
     </div>
-    <CommonCoolFooter hideToggle>
-      <ElButton
-        class="confirm-button"
-        type="primary"
-        size="large"
+    <AppActionFooter>
+      <AppButton
+        class="footer-button"
+        :class="{ 'is-loading': loading }"
         :disabled="invalidChanges || loading"
-        :loading="loading"
+        :aria-busy="loading ? 'true' : undefined"
         @click="handleClick"
-        >Salvar alterações</ElButton
+        >{{ loading ? "Salvando..." : "Salvar alterações" }}</AppButton
       >
-    </CommonCoolFooter>
+    </AppActionFooter>
   </div>
 </template>
 
 <style scoped>
-.confirm-button {
-  height: 100%;
-}
-
 .main {
   position: relative;
   display: flex;
@@ -162,7 +157,8 @@
   gap: var(--e-5);
   width: 100%;
   max-width: 640px;
-  padding: var(--e-3) var(--e-4) var(--e-5);
+  padding: var(--e-3) var(--e-4)
+    calc(var(--toque) + var(--e-5) + var(--e-1) + env(safe-area-inset-bottom));
 }
 
 .account-title {
@@ -371,6 +367,13 @@
     grid-template-columns: 1fr;
   }
 }
+
+.footer-button.is-loading:disabled {
+  border-color: var(--cor-sangue);
+  background: var(--cor-sangue);
+  color: var(--cor-sobre-sangue);
+  cursor: progress;
+}
 </style>
 
 <script setup lang="ts">
@@ -494,11 +497,12 @@ const invalidChanges = computed(() => {
 });
 
 const handleClick = async () => {
+  if (loading.value) return;
   loading.value = true;
-  persistedStateHash = encodeBase64(form);
-  // in the future, use the persisted state hash for adding a confirmation thing
+  const attemptHash = encodeBase64(form);
   try {
     await userStore.updateUser(getUserUpdatePayload());
+    persistedStateHash = attemptHash;
     HemoMessage({
       type: 'success',
       message: "Alterações salvas com sucesso."
@@ -513,8 +517,9 @@ const handleClick = async () => {
       type: 'error',
       message: "Erro ao salvar alterações."
     })
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
 };
 
 const states = getEstadosListWithLabel();
