@@ -102,6 +102,21 @@ test("Registrar: data nativa com max, apoio e erro", () => {
   assert.match(page, /dateInputToDonationDate/);
 });
 
+test("Registrar: o dia de hoje é recalculado no uso", () => {
+  const page = read("pages/donations/new.vue");
+  assert.match(page, /const now = ref\(new Date\(\)\);/);
+  assert.match(
+    page,
+    /const today = computed\(\(\) => todayInputValue\(now\.value\)\);/,
+  );
+  assert.match(page, /now\.value = new Date\(\);/);
+  assert.match(page, /@focus="refreshToday"/);
+  assert.match(page, /isFutureDay\(form\.date, now\.value\)/);
+  assert.match(page, /now: now\.value/);
+  assert.match(page, /refreshToday\(\);\s*\n\s*loading\.value = true;/);
+  assert.match(page, /date: today\.value/);
+});
+
 test("Registrar: mantém o texto de hoje e não promete status", () => {
   const page = read("pages/donations/new.vue");
   assert.match(page, /Olá, \{\{ userName \?\? "doador" \}\}!/);
@@ -147,6 +162,28 @@ test("AppBloodBankPicker: teclado, mensagem e funções puras", () => {
   assert.match(picker, /filterBloodBanks/);
   assert.match(picker, /reconcileBankSelection/);
   assert.match(picker, /aria-describedby/);
+});
+
+test("AppBloodBankPicker: a região de status fica sempre no DOM", () => {
+  const picker = read("components/app/AppBloodBankPicker.vue");
+  const region = picker.match(/<p\s[\s\S]*?role="status"[\s\S]*?<\/p>/);
+  assert.ok(region, "região de status ausente");
+  assert.doesNotMatch(region[0], /\bv-if\b/, "região não pode ser criada sob demanda");
+  assert.match(region[0], /\{\{\s*emptyMessage\s*\}\}/);
+  assert.match(region[0], /__empty--hidden/);
+  assert.match(picker, /const emptyMessage = computed/);
+  assert.match(picker, /Nenhum local encontrado/);
+});
+
+test("AppBloodBankPicker: dica pede escolha na lista e fica ligada ao campo", () => {
+  const picker = read("components/app/AppBloodBankPicker.vue");
+  const page = read("pages/donations/new.vue");
+  assert.match(picker, /showsBankPickerHint/);
+  assert.match(picker, />\s*Escolha um local da lista\s*</);
+  assert.match(picker, /:id="hintId"/);
+  assert.match(picker, /ids\.push\(hintId\)/);
+  assert.match(picker, /var\(--cor-texto-2\)/);
+  assert.match(page, /:not-found="bloodbankNotFound"/);
 });
 
 test("AppActionFooter: rodapé fixo com safe area e tokens", () => {

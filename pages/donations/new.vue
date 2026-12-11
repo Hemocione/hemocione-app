@@ -13,6 +13,7 @@
           v-model="form.bloodBanksLocationId"
           v-model:text="bankText"
           :banks="bloodBanks"
+          :not-found="bloodbankNotFound"
           input-id="blood-bank"
         />
 
@@ -41,6 +42,7 @@
             type="date"
             v-model="form.date"
             :max="today"
+            @focus="refreshToday"
             :aria-invalid="isDateInvalid ? 'true' : undefined"
             :aria-describedby="
               isDateInvalid
@@ -120,12 +122,17 @@ const bloodBanks = await bloodBanksStore.getBloodBanks(token);
 const initialBank =
   bloodBanks.find((bank) => bank.id === lastDonationBloodBankLocationId) ??
   null;
-const today = todayInputValue(new Date());
+// "Hoje" é lido no uso: a tela pode ficar aberta durante a virada do dia.
+const now = ref(new Date());
+const today = computed(() => todayInputValue(now.value));
+const refreshToday = () => {
+  now.value = new Date();
+};
 
 const form = reactive({
   bloodBankName: "",
   bloodBanksLocationId: initialBank?.id ?? "",
-  date: today,
+  date: today.value,
 });
 
 const bankText = ref(initialBank?.name ?? "");
@@ -136,7 +143,7 @@ const selectedBank = computed(
     bloodBanks.find((bank) => bank.id === form.bloodBanksLocationId) ?? null,
 );
 
-const isDateInvalid = computed(() => isFutureDay(form.date, new Date()));
+const isDateInvalid = computed(() => isFutureDay(form.date, now.value));
 
 const donationLabel = computed(() =>
   buildDonationLabel({
@@ -152,7 +159,7 @@ const canRegister = computed(() =>
     notFound: bloodbankNotFound.value,
     freeText: form.bloodBankName,
     date: form.date,
-    now: new Date(),
+    now: now.value,
   }),
 );
 
@@ -171,6 +178,7 @@ const handleClick = () => {
 
 const submitForm = async () => {
   if (loading.value) return;
+  refreshToday();
   loading.value = true;
 
   try {

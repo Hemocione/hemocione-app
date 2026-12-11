@@ -75,6 +75,23 @@ export function reconcileBankSelection<T extends BloodBankOption>(
   return text === selected.name ? selectedId : "";
 }
 
+export interface BankPickerHintInput {
+  bankId?: string | null;
+  text?: string | null;
+  notFound: boolean;
+}
+
+// A dica pede escolha na lista enquanto houver texto digitado sem local escolhido.
+export function showsBankPickerHint({
+  bankId,
+  text,
+  notFound,
+}: BankPickerHintInput): boolean {
+  if (notFound) return false;
+  if (!(text ?? "").trim()) return false;
+  return !bankId;
+}
+
 export function donationLabel({
   bankName,
   notFound,
