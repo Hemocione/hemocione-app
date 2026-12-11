@@ -161,12 +161,14 @@ test("a barra nao usa inert e nenhum nav tem inert", () => {
   assert.doesNotMatch(bottomBar, /inert/);
 });
 
-test("a 320 px o rotulo usa 12 px sem tracking exagerado", () => {
+test("ate 360 px os rotulos cabem no item sem tracking exagerado", () => {
   const media = bottomBar.match(/@media \(max-width: 360px\) \{[\s\S]*?\n\}/);
   assert.ok(media, "media query de 360 px ausente");
   assert.match(media[0], /font-size:\s*0\.75rem/);
   assert.match(media[0], /letter-spacing:\s*-0\.01em/);
-  assert.match(media[0], /min-width:\s*max-content/);
+  assert.match(media[0], /max-width:\s*calc\(100% \+ 4px\)/);
+  assert.match(media[0], /margin-inline:\s*-2px/);
+  assert.doesNotMatch(media[0], /max-content/);
 
   const spacings = [
     ...bottomBar.matchAll(/letter-spacing:\s*(-?[\d.]+)em/g),

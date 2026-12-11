@@ -123,6 +123,22 @@ test("gota: abaixo de 360 px some só no estado pending-review", () => {
   assert.match(card, /display: none/);
 });
 
+test("status: título mantém palavras inteiras e gota quebra abaixo do texto", () => {
+  const card = read("components/home/HomeStatusCard.vue");
+  const titleRule = card.match(/\.home-status__title\s*\{([^}]+)\}/);
+  assert.ok(titleRule, "título do status sem regra CSS");
+  assert.match(titleRule[1], /overflow-wrap:\s*normal/);
+
+  const bodyRule = card.match(/\.home-status__body\s*\{([^}]+)\}/);
+  assert.ok(bodyRule, "corpo do status sem regra CSS");
+  assert.match(bodyRule[1], /display:\s*flex/);
+  assert.match(bodyRule[1], /flex-wrap:\s*wrap/);
+
+  const textRule = card.match(/\.home-status__text\s*\{([^}]+)\}/);
+  assert.ok(textRule, "coluna de texto do status sem regra CSS");
+  assert.match(textRule[1], /flex:\s*1\s+1\s+9rem/);
+});
+
 test("banner: sem o laranja padrão, com os tokens do tema", () => {
   const banner = read("components/user/ProfileCompletionBanner.vue");
   assert.doesNotMatch(banner, /#f6a609/);

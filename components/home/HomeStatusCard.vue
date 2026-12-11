@@ -78,18 +78,20 @@ function handleAction(action: HomeAction) {
 }
 
 .home-status__body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--e-4);
 }
 
 .home-status__body :deep(.home-drop) {
+  flex: 0 0 auto;
   width: min(22vw, 5rem);
 }
 
 .home-status__text {
   display: flex;
+  flex: 1 1 9rem;
   min-width: 0;
   flex-direction: column;
   gap: var(--e-1);
@@ -99,7 +101,7 @@ function handleAction(action: HomeAction) {
   margin: 0;
   color: var(--cor-texto);
   font: 800 var(--t-4) / 1.1 var(--fonte-marca);
-  overflow-wrap: break-word;
+  overflow-wrap: normal;
 }
 
 .home-status__subtitle {
