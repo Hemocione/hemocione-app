@@ -91,8 +91,8 @@ test("AchievementRow: continua sem link e mostra o texto da conquista", () => {
 test("lista por ano: h2 com a contagem de confirmadas e bloco de superfície", () => {
   const source = read("components/donation/YearGrouping.vue");
   assert.match(source, /<h2/);
-  assert.match(source, /confirmedCount/);
-  assert.match(source, /confirmedCount === 1/);
+  assert.match(source, /yearCountLabel\(props\.group\.confirmedCount\)/);
+  assert.match(source, /v-if="countLabel"/);
   assert.match(source, /--cor-superficie/);
   assert.match(source, /--cor-divisor/);
   assert.match(source, /<DonationRow/);

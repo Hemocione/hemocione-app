@@ -12,6 +12,7 @@ import {
   groupDonationsByYear,
   historyClosingText,
   pendingNoticeText,
+  yearCountLabel,
   type HistoryDonationItem,
 } from "~/utils/donationHistory";
 
@@ -211,6 +212,21 @@ describe("dateBlock", () => {
       day: "31",
       month: "dez",
     });
+  });
+});
+
+describe("yearCountLabel", () => {
+  it("fica vazio sem doação confirmada no ano", () => {
+    expect(yearCountLabel(0)).toBe("");
+  });
+
+  it("usa o singular com uma doação confirmada", () => {
+    expect(yearCountLabel(1)).toBe("1 doação");
+  });
+
+  it("usa o plural a partir de duas doações confirmadas", () => {
+    expect(yearCountLabel(2)).toBe("2 doações");
+    expect(yearCountLabel(7)).toBe("7 doações");
   });
 });
 

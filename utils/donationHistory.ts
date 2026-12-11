@@ -74,6 +74,11 @@ export function dateBlock(day: CalendarDay): { day: string; month: string } {
   };
 }
 
+export function yearCountLabel(count: number): string {
+  if (count <= 0) return "";
+  return count === 1 ? "1 doação" : `${count} doações`;
+}
+
 export function pendingNoticeText(count: number): string {
   return count === 1
     ? "1 doação aguarda sua confirmação"
