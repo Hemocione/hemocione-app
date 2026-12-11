@@ -85,6 +85,17 @@ const rootAttrs = computed(() =>
   font-weight: 700;
 }
 
+/* No toque, a linha de destaque inverte as cores: o fundo escurece em vez de
+   clarear, e o texto mantém 7,17:1 no tema claro. */
+.app-list-row--accent:active {
+  background: var(--cor-plasma);
+  color: var(--cor-plasma-fundo);
+}
+
+.app-list-row--accent:active .app-list-row__apoio {
+  color: inherit;
+}
+
 .app-list-row__icone {
   display: grid;
   flex: none;

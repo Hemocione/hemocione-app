@@ -55,6 +55,17 @@ test("toque: hover só em aparelho com ponteiro", () => {
   }
 });
 
+test("toque: a linha de destaque escurece no :active, sem hex novo", () => {
+  const row = read("components/app/AppListRow.vue");
+  assert.match(row, /\.app-list-row--accent:active \{/);
+  const pressed = row.match(/\.app-list-row--accent:active \{[\s\S]*?\n\}/);
+  assert.ok(pressed, "AppListRow: sem bloco :active do accent");
+  assert.match(pressed[0], /background: var\(--cor-plasma\);/);
+  assert.match(pressed[0], /color: var\(--cor-plasma-fundo\);/);
+  assert.match(row, /\.app-list-row--accent:active \.app-list-row__apoio/);
+  assert.doesNotMatch(row, hex);
+});
+
 test("pendência: a linha entra em hasNotices e não usa hash", () => {
   const notices = read("components/home/HomeNotices.vue");
   assert.match(notices, /pendingNotice/);
