@@ -252,6 +252,9 @@ const handleVersionClick = () => {
     100dvh - var(--navbar-size) - var(--bottombar-size) - var(--e-6)
   );
   overflow-y: auto;
+  /* overflow-y:auto já faz o eixo X virar auto; sem isto, 1 px de sobra
+     dentro da gaveta vira rolagem horizontal. */
+  overflow-x: hidden;
   padding: var(--e-2) 0 env(safe-area-inset-bottom);
   border-radius: var(--raio-bloco) var(--raio-bloco) 0 0;
   background-color: var(--cor-superficie);
@@ -288,6 +291,9 @@ const handleVersionClick = () => {
   display: flex;
   align-items: center;
   gap: var(--e-3);
+  /* O global `a { all: unset }` devolve o <a> a content-box; sem isto o
+     NuxtLink fica 100% + padding e estoura a gaveta. */
+  box-sizing: border-box;
   width: 100%;
   min-height: 56px;
   padding: 0 var(--e-4);
@@ -314,6 +320,8 @@ const handleVersionClick = () => {
 
 .app-sheet__label {
   flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
 }
 
