@@ -141,6 +141,14 @@ test("CardPendingReviewFooter: botões indicam envio com aria-busy e texto", () 
   assert.match(source, /@click\.stop="cancel"/);
 });
 
+test("AchievementRow: nome acessível inclui a data por extenso", () => {
+  const source = read("components/donation/AchievementRow.vue");
+  assert.match(source, /formatLongDate/);
+  assert.match(source, /accessibleLabel/);
+  assert.match(source, /achievement-row__sr/);
+  assert.match(source, /aria-hidden="true"/);
+});
+
 test("componentes substituídos saem do repo", () => {
   for (const file of [
     "components/RegisterDonationFooter.vue",
