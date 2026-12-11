@@ -251,12 +251,13 @@ test("nenhum destino do drawer se perdeu", () => {
   }
 });
 
-test("o layout desconta a barra e as duas paginas de altura tambem", () => {
+test("o layout desconta a barra e as paginas reservam o proprio espaco", () => {
   assert.match(layout, /min-height:[\s\S]*var\(--bottombar-size\)/);
   assert.match(layout, /padding-bottom:\s*var\(--bottombar-size\)/);
+  // A Conta rola junto com a pagina e reserva o rodape fixo e a area segura.
   assert.match(
     read("pages/account/index.vue"),
-    /height:\s*calc\([^;\n]*var\(--bottombar-size\)/
+    /padding:[^;]*var\(--toque\)[^;]*env\(safe-area-inset-bottom\)/
   );
   assert.match(
     read("pages/achievements/index.vue"),
