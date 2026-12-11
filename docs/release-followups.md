@@ -4,8 +4,10 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ## Como gerar um release
 
-- **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
+- **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
+  - **JDK:** use o `openjdk@21` do brew, que já está no Mac. O `openjdk@23` não existe mais, e o `openjdk` 27 não roda no Gradle 8.14.3 do projeto. Antes do build, confira com `ls /opt/homebrew/opt/openjdk@21`.
 - **iOS:** no macOS, com o Xcode logado no time `JGY96PPKZK`, rode `scripts/release-ios.sh`. O script faz o archive e o upload para o App Store Connect via `ios/App/ExportOptions.plist`.
+- **Play Console e App Store Connect pelo Chrome do Mac (CDP):** a cada nova sessão de depuração remota, o Chrome mostra o pedido "Allow remote debugging". Alguém precisa clicar em "Allow" na tela do Mac. Só uma conexão por vez: feche a anterior antes de abrir outra.
 
 ## Pendentes
 
