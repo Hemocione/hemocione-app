@@ -91,8 +91,8 @@ test("AchievementRow: continua sem link e mostra o texto da conquista", () => {
 test("lista por ano: h2 com a contagem de confirmadas e bloco de superfície", () => {
   const source = read("components/donation/YearGrouping.vue");
   assert.match(source, /<h2/);
-  assert.match(source, /confirmedCount/);
-  assert.match(source, /confirmedCount === 1/);
+  assert.match(source, /yearCountLabel\(props\.group\.confirmedCount\)/);
+  assert.match(source, /v-if="countLabel"/);
   assert.match(source, /--cor-superficie/);
   assert.match(source, /--cor-divisor/);
   assert.match(source, /<DonationRow/);
@@ -124,6 +124,29 @@ test("CardPendingReviewFooter: ações em pílulas de 48 px, com tokens", () => 
   assert.match(source, /focus-visible/);
   assert.doesNotMatch(source, /<CommonSecondaryButton/);
   assert.doesNotMatch(source, hex);
+});
+
+test("CardPendingReviewFooter: botões indicam envio com aria-busy e texto", () => {
+  const source = read("components/donation/CardPendingReviewFooter.vue");
+  assert.equal((source.match(/:aria-busy="loading"/g) || []).length, 2);
+  assert.match(
+    source,
+    /loading\s*\?\s*"Confirmando\.\.\."\s*:\s*"Confirmar doação"/,
+  );
+  assert.match(
+    source,
+    /loading\s*\?\s*"Enviando\.\.\."\s*:\s*"Não realizei a doação"/,
+  );
+  assert.match(source, /@click\.stop="confirm"/);
+  assert.match(source, /@click\.stop="cancel"/);
+});
+
+test("AchievementRow: nome acessível inclui a data por extenso", () => {
+  const source = read("components/donation/AchievementRow.vue");
+  assert.match(source, /formatLongDate/);
+  assert.match(source, /accessibleLabel/);
+  assert.match(source, /achievement-row__sr/);
+  assert.match(source, /aria-hidden="true"/);
 });
 
 test("componentes substituídos saem do repo", () => {

@@ -2,7 +2,7 @@
   <section class="year-group" :aria-labelledby="titleId">
     <h2 :id="titleId" class="year-group__title">
       {{ group.year }}
-      <span class="year-group__count">{{ countLabel }}</span>
+      <span v-if="countLabel" class="year-group__count">{{ countLabel }}</span>
     </h2>
     <div class="year-group__list">
       <div
@@ -27,7 +27,11 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import type { DonationYearGroup, HistoryItem } from "~/utils/donationHistory";
+import {
+  yearCountLabel,
+  type DonationYearGroup,
+  type HistoryItem,
+} from "~/utils/donationHistory";
 
 const props = defineProps<{
   group: DonationYearGroup;
@@ -35,11 +39,7 @@ const props = defineProps<{
 
 const titleId = computed(() => `year-${props.group.year}`);
 
-const countLabel = computed(() =>
-  props.group.confirmedCount === 1
-    ? "1 doação"
-    : `${props.group.confirmedCount} doações`,
-);
+const countLabel = computed(() => yearCountLabel(props.group.confirmedCount));
 
 const itemKey = (item: HistoryItem) =>
   item.type === "donation"

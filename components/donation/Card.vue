@@ -10,7 +10,6 @@
           {{ props.donation.label }}
         </span>
       </div>
-      <!-- TODO: uncomment when donation has a detail page -->
       <ElIcon :size="20">
         <ElIconArrowRightBold />
       </ElIcon>

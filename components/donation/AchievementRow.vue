@@ -1,5 +1,6 @@
 <template>
   <div class="achievement-row">
+    <span class="achievement-row__sr">{{ accessibleLabel }}</span>
     <span class="achievement-row__date" aria-hidden="true">
       <span class="achievement-row__day">{{ block.day }}</span>
       <span class="achievement-row__month">{{ block.month }}</span>
@@ -17,7 +18,7 @@
       />
       <img v-else src="/icons/medal.svg" alt="" />
     </span>
-    <span class="achievement-row__text">
+    <span class="achievement-row__text" aria-hidden="true">
       <span class="achievement-row__label">{{ achievementText }}</span>
       <AppChip variant="accent">Conquista</AppChip>
     </span>
@@ -30,6 +31,7 @@ import AvatarItemPreview from "~/components/avatar/AvatarItemPreview.vue";
 import type { Achievement } from "~/stores/avatar";
 import { avatarAssetUrl } from "~/utils/avatarAssetUrl";
 import type { CalendarDay } from "~/utils/homeStatus";
+import { formatLongDate } from "~/utils/homeStatus";
 import { dateBlock } from "~/utils/donationHistory";
 
 const props = defineProps<{
@@ -44,6 +46,10 @@ const achievementText = computed(() => {
   if (!props.achievement.rewardItem) return baseText;
   return `${baseText} e ganhou ${props.achievement.rewardItem.name}`;
 });
+
+const accessibleLabel = computed(
+  () => `${formatLongDate(props.day)}, ${achievementText.value}`,
+);
 </script>
 
 <style scoped>
@@ -56,6 +62,18 @@ const achievementText = computed(() => {
   min-height: 3.5rem;
   padding: var(--e-3) var(--e-4);
   color: var(--cor-texto);
+}
+
+.achievement-row__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .achievement-row__date {

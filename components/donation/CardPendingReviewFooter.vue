@@ -9,17 +9,19 @@
         type="button"
         class="donation-review-button donation-review-button--confirmar"
         :disabled="loading"
+        :aria-busy="loading"
         @click.stop="confirm"
       >
-        Confirmar doação
+        {{ loading ? "Confirmando..." : "Confirmar doação" }}
       </button>
       <button
         type="button"
         class="donation-review-button donation-review-button--recusar"
         :disabled="loading"
+        :aria-busy="loading"
         @click.stop="cancel"
       >
-        Não realizei a doação
+        {{ loading ? "Enviando..." : "Não realizei a doação" }}
       </button>
     </div>
   </div>
