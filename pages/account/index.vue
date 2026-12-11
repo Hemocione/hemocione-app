@@ -124,6 +124,9 @@
           </div>
         </section>
       </ElForm>
+      <p v-if="disabledReason" class="account-reason" role="status">
+        {{ disabledReason }}
+      </p>
     </div>
     <AppActionFooter>
       <AppButton
@@ -165,6 +168,12 @@
   margin: 0;
   color: var(--cor-texto);
   font: 700 var(--t-4) / 1.2 var(--fonte-marca);
+}
+
+.account-reason {
+  margin: 0;
+  color: var(--cor-texto-2);
+  font: 400 var(--t-2) / 1.4 var(--fonte-texto);
 }
 
 .account-form {
@@ -380,6 +389,7 @@
 import { cloneDeep } from "lodash";
 import { useUserStore, type UserUpdate } from "@/stores/user";
 import { useAvatarStore } from "@/stores/avatar";
+import { hasValidEmail, invalidReason } from "~/utils/accountSummary";
 
 definePageMeta({
   bottomBar: true,
@@ -487,14 +497,13 @@ const requiredFields: (keyof typeof form)[] = [
 
 const documentCorrectLength = computed(() => form.document.length === 11);
 const phoneCorrectLength = computed(() => form.phone.length === 11);
-const isValidEmail = computed(() => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(form.email);
-});
+const isValidEmail = computed(() => hasValidEmail(form.email));
 
 const invalidChanges = computed(() => {
   return persistedStateHash === encodeBase64(form) || !validAddress.value || requiredFields.some(field => !form[field]) || !documentCorrectLength.value || !phoneCorrectLength.value || !isValidEmail.value;
 });
+
+const disabledReason = computed(() => invalidReason(form));
 
 const handleClick = async () => {
   if (loading.value) return;

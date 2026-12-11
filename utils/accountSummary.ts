@@ -41,3 +41,32 @@ export const accountSummaryLine = ({
   const year = oldestConfirmedYear(donations);
   return year === null ? `${type} · ${count}` : `${type} · ${count} desde ${year}`;
 };
+
+export interface AccountFormValues {
+  givenName?: string | null;
+  surName?: string | null;
+  email?: string | null;
+  document?: string | null;
+  phone?: string | null;
+  address_postalCode?: string | null;
+  address_state?: string | null;
+  address_city?: string | null;
+}
+
+export const hasValidEmail = (email: string): boolean =>
+  /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+export const invalidReason = (form: AccountFormValues): string => {
+  if (!form.givenName) return "Falta preencher o nome";
+  if (!form.surName) return "Falta preencher o sobrenome";
+  if (!form.email) return "Falta preencher o e-mail";
+  if (!form.document) return "Falta preencher o CPF";
+  if (!form.phone) return "Falta preencher o telefone";
+  if (form.document.length !== 11) return "CPF precisa ter 11 dígitos";
+  if (form.phone.length !== 11) return "Telefone precisa ter 11 dígitos";
+  if (!hasValidEmail(form.email)) return "E-mail inválido";
+  if (!form.address_postalCode || !form.address_state || !form.address_city) {
+    return "Informe CEP, estado e cidade";
+  }
+  return "";
+};
