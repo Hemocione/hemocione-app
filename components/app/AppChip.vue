@@ -88,7 +88,7 @@ const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
 
 .app-chip--danger .app-chip__pilula {
   background: var(--cor-hemacia);
-  color: var(--cor-sangue-forte);
+  color: var(--cor-texto);
 }
 
 .app-chip__icone {
