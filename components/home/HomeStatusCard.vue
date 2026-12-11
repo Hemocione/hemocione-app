@@ -95,14 +95,14 @@ function handleAction(action: HomeAction) {
   margin: 0;
   color: var(--cor-texto);
   font: 800 var(--t-4) / 1.1 var(--fonte-marca);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .home-status__subtitle {
   margin: 0;
   color: var(--cor-texto-2);
   font: 400 var(--t-2) / 1.4 var(--fonte-texto);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .home-status__actions {

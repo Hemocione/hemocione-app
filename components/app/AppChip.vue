@@ -39,6 +39,7 @@ const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
   box-sizing: border-box;
   align-items: center;
   max-width: 100%;
+  min-width: 0;
   text-decoration: none;
 }
 
@@ -68,12 +69,15 @@ const rootAttrs = computed(() => (props.to ? { to: props.to } : {}));
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
+  min-width: 0;
   padding: 4px 10px;
   border-radius: var(--raio-pilula);
   font-size: var(--t-1);
   font-weight: 700;
   line-height: 1.2;
-  white-space: nowrap;
+  text-align: start;
+  white-space: normal;
 }
 
 .app-chip--ready .app-chip__pilula {

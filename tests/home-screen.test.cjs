@@ -56,6 +56,10 @@ test("AppChip: variantes ready, accent e danger, alvo de 48 px quando é link", 
   assert.match(source, /--cor-hemacia/);
   assert.match(source, /\.app-chip--danger \.app-chip__pilula \{[\s\S]*?background:\s*var\(--cor-hemacia\);[\s\S]*?color:\s*var\(--cor-texto\);/);
   assert.doesNotMatch(source, /\.app-chip--danger \.app-chip__pilula \{[^}]*--cor-sangue-forte/);
+  assert.match(source, /white-space:\s*normal/);
+  assert.match(source, /max-width:\s*100%/);
+  assert.match(source, /min-width:\s*0/);
+  assert.match(source, /text-align:\s*start/);
   assert.match(source, /min-height:\s*var\(--toque\)/);
 });
 
@@ -93,6 +97,8 @@ test("HomeGreeting: avatar, Olá, nome, idade e gênero, chip de conquistas com 
   assert.match(source, /to="\/achievements"/);
   assert.match(source, /conquistas/);
   assert.match(source, /--fonte-marca/);
+  assert.doesNotMatch(source, /overflow-wrap:\s*anywhere/);
+  assert.match(source, /overflow-wrap:\s*break-word/);
   assert.doesNotMatch(source, /🏅|🎉|🏆|✨/u);
   assert.doesNotMatch(source, /avatar-cta-breathe/);
 });
@@ -116,6 +122,8 @@ test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota decorativa, s
   assert.match(cardSource, /<AppButton/);
   assert.match(cardSource, /useUserStore/);
   assert.match(cardSource, /confirmedLastDonation/);
+  assert.doesNotMatch(cardSource, /overflow-wrap:\s*anywhere/);
+  assert.match(cardSource, /overflow-wrap:\s*break-word/);
   assert.match(read(drop), /aria-hidden="true"/);
   assert.match(read(drop), /clamp\(3\.5rem, 22vw, 5rem\)/);
   assert.doesNotMatch(read(drop), /role="img"|:aria-label="label"/);

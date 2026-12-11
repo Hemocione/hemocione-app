@@ -74,7 +74,7 @@ const totalCount = computed(() => achievements.value.length);
   max-width: 100%;
   color: var(--cor-texto);
   font: 700 var(--t-4) / 1.2 var(--fonte-marca);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .home-greeting__hello {
@@ -99,6 +99,6 @@ const totalCount = computed(() => achievements.value.length);
   margin: 0;
   color: var(--cor-texto-2);
   font: 400 var(--t-2) / 1.3 var(--fonte-texto);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 </style>
