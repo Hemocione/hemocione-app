@@ -1,51 +1,43 @@
 <template>
-  <div class="last-donation-menu">
+  <div id="ultima-doacao" class="last-donation-menu">
     <div class="header">
-      <h4>Última doação</h4>
-      <span class="see-all" @click="goToDonations">Ver todas</span>
+      <h2 class="title" tabindex="-1">Última doação</h2>
+      <NuxtLink to="/donations" class="see-all">Ver todas</NuxtLink>
     </div>
     <DonationCard :donation="donation" v-if="donation" />
     <CommonNoDonationsRegistered v-else />
-    <button
-      v-if="userStore.token"
-      type="button"
-      class="hemarcio-cta"
-      @click="openHemarcio"
-    >
-      <img src="/hemarcio-face.svg" alt="" class="hemarcio-face" />
-      <span>{{ hemarcioCta.label }}</span>
-    </button>
   </div>
 </template>
 
 <style scoped>
-.register-first-donation {
-  color: var(--hemo-color-primary);
-}
-
-.header h4 {
-  color: var(black-100);
-  font-weight: 400;
-  font-size: 1.2rem;
-  margin: 0;
-}
-
-.see-all {
-  font-size: 1rem;
-  font-weight: 500;
-  color: var(--black-100);
-}
-
-.see-all:hover {
-  cursor: pointer;
-  color: var(--black-80);
-}
-
 .header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
+}
+
+.title {
+  margin: 0;
+  color: var(--cor-texto);
+  font: 700 var(--t-3) / 1.3 var(--fonte-texto);
+}
+
+.see-all {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--e-2);
+  color: var(--cor-sangue-forte);
+  font: 700 var(--t-2) / 1.2 var(--fonte-texto);
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .see-all:hover {
+    text-decoration: underline;
+  }
 }
 
 .last-donation-menu {
@@ -54,33 +46,7 @@
   align-items: center;
   width: 100%;
   gap: 1em;
-}
-
-.hemarcio-cta {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: 100%;
-  height: 2.5rem;
-  padding: 0 1rem;
-  border: 1px solid var(--hemo-color-primary);
-  border-radius: 0.5rem;
-  background: white;
-  color: var(--hemo-color-primary);
-  font-size: 1rem;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.hemarcio-face {
-  width: 1.5rem;
-  height: 1.5rem;
-  object-fit: contain;
-}
-
-.donations {
-  width: 100%;
+  margin-top: calc(var(--e-6) - var(--e-5));
 }
 </style>
 
@@ -88,21 +54,4 @@
 import { useUserStore } from "~/stores/user";
 const userStore = useUserStore();
 const donation = userStore.lastDonation;
-
-const goToDonations = () => {
-  navigateTo("/donations");
-};
-
-const goRegisterDonation = () => {
-  navigateTo("/donations/new");
-};
-
-const hemarcioCta = computed(() => homeHemarcioCta(userStore.userDonationStatus?.status));
-const openHemarcio = () => {
-  navigateTo(hemarcioCta.value.path);
-};
-
-const goToEvents = () => {
-  navigateTo("/events");
-};
 </script>

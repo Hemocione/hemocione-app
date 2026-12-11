@@ -144,20 +144,31 @@ test("a barra tem alvo de 48 px, altura com safe area e z-index acima do avatar"
   assert.match(bottomBar, /border-top:\s*1px solid var\(--cor-divisor\)/);
   assert.match(bottomBar, /font-size:\s*var\(--t-1\)/);
   assert.match(bottomBar, /font-weight:\s*600/);
-  assert.match(bottomBar, /--cor-hemacia/);
-  assert.match(bottomBar, /--cor-sangue-forte/);
+  assert.doesNotMatch(bottomBar, /--cor-hemacia/);
+  assert.doesNotMatch(bottomBar, /--cor-sangue-forte/);
+  assert.match(bottomBar, /--cor-sangue/);
+  assert.match(bottomBar, /app-bottom-bar__pill::before/);
+  assert.match(bottomBar, /transform:\s*translateX\(-50%\)/);
+  assert.match(bottomBar, /width:\s*24px/);
+  assert.match(bottomBar, /height:\s*3px/);
+  assert.match(bottomBar, /border-radius:\s*3px/);
+  assert.match(bottomBar, /font-weight:\s*700/);
+  assert.match(bottomBar, /item\.id === active && !isOpen/);
+  assert.match(bottomBar, /:aria-current="item\.id === active \? 'page' : undefined"/);
 });
 
 test("a barra nao usa inert e nenhum nav tem inert", () => {
   assert.doesNotMatch(bottomBar, /inert/);
 });
 
-test("a 320 px o rotulo usa 12 px sem tracking exagerado", () => {
+test("ate 360 px os rotulos cabem no item sem tracking exagerado", () => {
   const media = bottomBar.match(/@media \(max-width: 360px\) \{[\s\S]*?\n\}/);
   assert.ok(media, "media query de 360 px ausente");
   assert.match(media[0], /font-size:\s*0\.75rem/);
   assert.match(media[0], /letter-spacing:\s*-0\.01em/);
-  assert.match(media[0], /min-width:\s*max-content/);
+  assert.match(media[0], /max-width:\s*calc\(100% \+ 4px\)/);
+  assert.match(media[0], /margin-inline:\s*-2px/);
+  assert.doesNotMatch(media[0], /max-content/);
 
   const spacings = [
     ...bottomBar.matchAll(/letter-spacing:\s*(-?[\d.]+)em/g),
@@ -251,12 +262,13 @@ test("nenhum destino do drawer se perdeu", () => {
   }
 });
 
-test("o layout desconta a barra e as duas paginas de altura tambem", () => {
+test("o layout desconta a barra e as paginas reservam o proprio espaco", () => {
   assert.match(layout, /min-height:[\s\S]*var\(--bottombar-size\)/);
   assert.match(layout, /padding-bottom:\s*var\(--bottombar-size\)/);
+  // A Conta rola junto com a pagina e reserva o rodape fixo e a area segura.
   assert.match(
     read("pages/account/index.vue"),
-    /height:\s*calc\([^;\n]*var\(--bottombar-size\)/
+    /padding:[^;]*var\(--toque\)[^;]*env\(safe-area-inset-bottom\)/
   );
   assert.match(
     read("pages/achievements/index.vue"),

@@ -13,6 +13,12 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ## Histórico
 
+### v0.5.0 — 2026-12-11
+
+- **Conteúdo:** redesenho do app (PRs #111-#114 e o fix da Conta). Notas em `docs/release-notes/0.5.0.md`.
+- **Android:** `targetSdkVersion = 36` em `android/variables.gradle`, sem mudança neste release. O AAB novo (versionCode 10) sai com API 36 e limpa o alerta "segmentar API 36" se ele vier de build antigo em faixa de teste.
+- **Status:** preparando release (web e lojas).
+
 ### v0.4.2 — 2026-10-23
 
 - **Conteúdo:** o Hemárcio guia o doador pelo app. Botões de produto (`showProductLink` no chat) e links de produto abrem a página do app via SDK 0.4.0 (`hemocione-chat:navigate`, `onNavigate` na `/hemarcio`, rotas em `isAppRoute`). O iframe persistente recarrega numa página específica (`utils/persistentIframe.ts`). Notas em `docs/release-notes/0.4.2.md`.

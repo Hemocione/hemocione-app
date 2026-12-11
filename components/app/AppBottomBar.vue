@@ -5,7 +5,7 @@
       :key="item.id"
       :to="item.to"
       class="app-bottom-bar__item"
-      :class="{ 'app-bottom-bar__item--active': item.id === active }"
+      :class="{ 'app-bottom-bar__item--active': item.id === active && !isOpen }"
       data-bottom-bar-destination
       :aria-current="item.id === active ? 'page' : undefined"
     >
@@ -153,10 +153,11 @@ const active = computed(() => activeBarItem(route.path));
 }
 
 .app-bottom-bar__item--active {
-  color: var(--cor-sangue-forte);
+  color: var(--cor-sangue);
 }
 
 .app-bottom-bar__pill {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -167,8 +168,16 @@ const active = computed(() => activeBarItem(route.path));
   line-height: 1;
 }
 
-.app-bottom-bar__item--active .app-bottom-bar__pill {
-  background-color: var(--cor-hemacia);
+.app-bottom-bar__item--active .app-bottom-bar__pill::before {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--cor-sangue);
+  content: "";
 }
 
 .app-bottom-bar__icon {
@@ -191,6 +200,10 @@ const active = computed(() => activeBarItem(route.path));
   white-space: nowrap;
 }
 
+.app-bottom-bar__item--active .app-bottom-bar__label {
+  font-weight: 700;
+}
+
 @media (max-width: 360px) {
   .app-bottom-bar {
     padding-left: 0;
@@ -205,10 +218,9 @@ const active = computed(() => activeBarItem(route.path));
   .app-bottom-bar__label {
     font-size: 0.75rem;
     letter-spacing: -0.01em;
-    /* A 12 px o rótulo mede ~60,8 px e a pílula deixa 60 px de conteúdo
-       (2 px de padding em cada lado). A largura intrínseca usa o padding da
-       pílula, sem mudar a largura do item nem a altura da barra. */
-    min-width: max-content;
+    /* Compensa o padding da pílula e mantém o rótulo dentro do item. */
+    max-width: calc(100% + 4px);
+    margin-inline: -2px;
   }
 }
 </style>

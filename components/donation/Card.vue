@@ -10,7 +10,6 @@
           {{ props.donation.label }}
         </span>
       </div>
-      <!-- TODO: uncomment when donation has a detail page -->
       <ElIcon :size="20">
         <ElIconArrowRightBold />
       </ElIcon>
@@ -33,30 +32,26 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  border: 1px solid var(--black-20);
-  border-radius: 0.5rem;
-  padding: 1rem;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  padding: var(--e-4);
   width: 100%;
-  box-shadow: 0 0 5px 0 rgba(0, 0, 0, 0.1);
-  gap: 1rem;
+  background: var(--cor-superficie);
+  gap: var(--e-4);
   transition: height 0.3s;
 }
 
 .donation-card-content {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: var(--e-3);
   flex-grow: 1;
   width: 100%;
 }
 
-.hide {
-  opacity: 0;
-}
-
 .donation-date {
-  font-size: 0.7rem;
-  color: var(--black-80);
+  font-size: var(--t-1);
+  color: var(--cor-texto-2);
 }
 
 .donation-info {
@@ -68,45 +63,32 @@
   text-overflow: ellipsis;
   max-width: 100%;
   height: 100%;
-  gap: 0.5rem;
+  gap: var(--e-2);
 }
 
 .donation-label {
-  font-size: 0.9rem;
+  font-size: var(--t-2);
   overflow: hidden;
   max-lines: 2;
   text-overflow: ellipsis;
   max-width: 100%;
-  color: var(--black-100);
+  color: var(--cor-texto);
 }
 
 .donation-provider-logo {
   padding: 10px;
-  border-radius: 50%;
+  border-radius: var(--raio-pilula);
   display: flex;
   justify-content: center;
   align-items: center;
   height: 45px;
   aspect-ratio: 1;
-  background-color: var(--black-5);
+  background-color: var(--cor-superficie-2);
 }
 
 .donation-provider-logo img {
   aspect-ratio: 1;
   width: 100%;
-}
-
-.timeline-wrapper {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.vertical-line {
-  width: 2px;
-  height: 0.5rem;
-  background-color: var(--hemo-color-primary);
-  flex-grow: 1;
 }
 </style>
 
