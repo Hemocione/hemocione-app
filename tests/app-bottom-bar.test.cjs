@@ -148,6 +148,7 @@ test("a barra tem alvo de 48 px, altura com safe area e z-index acima do avatar"
   assert.doesNotMatch(bottomBar, /--cor-sangue-forte/);
   assert.match(bottomBar, /--cor-sangue/);
   assert.match(bottomBar, /app-bottom-bar__pill::before/);
+  assert.match(bottomBar, /transform:\s*translateX\(-50%\)/);
   assert.match(bottomBar, /width:\s*24px/);
   assert.match(bottomBar, /height:\s*3px/);
   assert.match(bottomBar, /border-radius:\s*3px/);

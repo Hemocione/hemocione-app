@@ -172,6 +172,7 @@ const active = computed(() => activeBarItem(route.path));
   position: absolute;
   top: 0;
   left: 50%;
+  transform: translateX(-50%);
   width: 24px;
   height: 3px;
   border-radius: 3px;
