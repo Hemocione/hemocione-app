@@ -12,6 +12,7 @@ import {
   isFutureDay,
   normalizeText,
   reconcileBankSelection,
+  showsBankPickerHint,
   todayInputValue,
 } from "~/utils/registerDonation";
 
@@ -125,6 +126,41 @@ describe("reconcileBankSelection", () => {
     expect(reconcileBankSelection(banks, "", "Hemocentro Regional Centro")).toBe(
       "",
     );
+  });
+});
+
+describe("showsBankPickerHint", () => {
+  it("pede escolha quando há texto digitado sem local escolhido", () => {
+    expect(
+      showsBankPickerHint({ bankId: "", text: "Hemo", notFound: false }),
+    ).toBe(true);
+    expect(showsBankPickerHint({ text: "Hemo", notFound: false })).toBe(true);
+  });
+
+  it("some com local escolhido ou campo vazio", () => {
+    expect(
+      showsBankPickerHint({
+        bankId: "bank-a",
+        text: "Hemocentro Regional Centro",
+        notFound: false,
+      }),
+    ).toBe(false);
+    expect(showsBankPickerHint({ bankId: "", text: "", notFound: false })).toBe(
+      false,
+    );
+    expect(
+      showsBankPickerHint({ bankId: null, text: "   ", notFound: false }),
+    ).toBe(false);
+  });
+
+  it("some com 'não encontrei' marcado", () => {
+    expect(
+      showsBankPickerHint({
+        bankId: "",
+        text: "Clínica Fictícia",
+        notFound: true,
+      }),
+    ).toBe(false);
   });
 });
 

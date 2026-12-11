@@ -160,6 +160,17 @@ test("AppBloodBankPicker: a região de status fica sempre no DOM", () => {
   assert.match(picker, /Nenhum local encontrado/);
 });
 
+test("AppBloodBankPicker: dica pede escolha na lista e fica ligada ao campo", () => {
+  const picker = read("components/app/AppBloodBankPicker.vue");
+  const page = read("pages/donations/new.vue");
+  assert.match(picker, /showsBankPickerHint/);
+  assert.match(picker, />\s*Escolha um local da lista\s*</);
+  assert.match(picker, /:id="hintId"/);
+  assert.match(picker, /ids\.push\(hintId\)/);
+  assert.match(picker, /var\(--cor-texto-2\)/);
+  assert.match(page, /:not-found="bloodbankNotFound"/);
+});
+
 test("AppActionFooter: rodapé fixo com safe area e tokens", () => {
   const footer = read("components/app/AppActionFooter.vue");
   assert.match(footer, /position: fixed/);

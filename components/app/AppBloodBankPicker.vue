@@ -79,6 +79,9 @@
         {{ emptyMessage }}
       </p>
     </div>
+    <p v-if="showHint" :id="hintId" class="app-blood-bank-picker__hint">
+      Escolha um local da lista
+    </p>
     <p
       v-if="selectedBank?.address"
       :id="addressId"
@@ -98,6 +101,7 @@ import { computed, nextTick, ref } from "vue";
 import {
   filterBloodBanks,
   reconcileBankSelection,
+  showsBankPickerHint,
   type BloodBankOption,
 } from "~/utils/registerDonation";
 
@@ -108,12 +112,14 @@ const props = withDefaults(
     text?: string;
     inputId?: string;
     label?: string;
+    notFound?: boolean;
   }>(),
   {
     modelValue: "",
     text: "",
     inputId: "blood-bank-picker-input",
     label: "Onde você doou",
+    notFound: false,
   },
 );
 
@@ -125,6 +131,7 @@ const emit = defineEmits<{
 const instanceId = `blood-bank-picker-${++pickerInstances}`;
 const listboxId = `${instanceId}-listbox`;
 const addressId = `${instanceId}-address`;
+const hintId = `${instanceId}-hint`;
 const optionId = (index: number) => `${instanceId}-option-${index}`;
 
 const open = ref(false);
@@ -142,6 +149,14 @@ const selectedBank = computed(
 const pristineSelection = computed(
   () =>
     selectedBank.value !== null && props.text === selectedBank.value.name,
+);
+
+const showHint = computed(() =>
+  showsBankPickerHint({
+    bankId: props.modelValue,
+    text: props.text,
+    notFound: props.notFound,
+  }),
 );
 
 const visibleBanks = computed(() =>
@@ -170,9 +185,12 @@ const activeDescendant = computed(() => {
   return optionId(activeIndex.value);
 });
 
-const describedBy = computed(() =>
-  selectedBank.value?.address ? addressId : undefined,
-);
+const describedBy = computed(() => {
+  const ids: string[] = [];
+  if (selectedBank.value?.address) ids.push(addressId);
+  if (showHint.value) ids.push(hintId);
+  return ids.length ? ids.join(" ") : undefined;
+});
 
 const scrollActiveIntoView = async () => {
   await nextTick();
@@ -475,6 +493,12 @@ const onKeydown = (event: KeyboardEvent) => {
   border: 0;
   background: none;
   white-space: nowrap;
+}
+
+.app-blood-bank-picker__hint {
+  margin: 0;
+  color: var(--cor-texto-2);
+  font: 400 var(--t-2) / 1.4 var(--fonte-texto);
 }
 
 .app-blood-bank-picker__address {

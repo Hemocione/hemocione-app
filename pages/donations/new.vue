@@ -13,6 +13,7 @@
           v-model="form.bloodBanksLocationId"
           v-model:text="bankText"
           :banks="bloodBanks"
+          :not-found="bloodbankNotFound"
           input-id="blood-bank"
         />
 
