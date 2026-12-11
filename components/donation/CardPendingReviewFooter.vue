@@ -5,19 +5,22 @@
       Você confirma esta doação?</span
     >
     <div class="buttons-wrapper">
-      <ElButton
-        type="success"
+      <button
+        type="button"
+        class="donation-review-button donation-review-button--confirmar"
+        :disabled="loading"
         @click.stop="confirm"
-        :loading="loading"
-        :disabled="loading"
-        >Confirmar doação</ElButton
       >
-      <CommonSecondaryButton
+        Confirmar doação
+      </button>
+      <button
+        type="button"
+        class="donation-review-button donation-review-button--recusar"
+        :disabled="loading"
         @click.stop="cancel"
-        :loading="loading"
-        :disabled="loading"
-        >Não realizei a doação</CommonSecondaryButton
       >
+        Não realizei a doação
+      </button>
     </div>
   </div>
   <ElDialog
@@ -125,8 +128,73 @@ const modalCancel = () => {
   align-items: center;
 }
 
-.buttons-wrapper > * {
+.buttons-wrapper > .el-button {
   width: 100%;
   height: 2.5rem;
+}
+
+.donation-review-button {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0 var(--e-4);
+  border: 2px solid transparent;
+  border-radius: var(--raio-pilula);
+  font: 700 var(--t-3) / 1.2 var(--fonte-texto);
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 80ms ease-out,
+    border-color 80ms ease-out,
+    transform 80ms ease-out;
+}
+
+.donation-review-button:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.donation-review-button--confirmar {
+  border-color: var(--cor-apto);
+  background: var(--cor-apto);
+  color: var(--cor-apto-fundo);
+}
+
+.donation-review-button--recusar {
+  border-color: var(--cor-borda);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.donation-review-button:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.donation-review-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+@media (hover: hover) {
+  .donation-review-button--confirmar:not(:disabled):hover {
+    filter: brightness(0.95);
+  }
+
+  .donation-review-button--recusar:not(:disabled):hover {
+    background: var(--cor-superficie-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .donation-review-button {
+    transition: none;
+  }
+
+  .donation-review-button:not(:disabled):active {
+    transform: none;
+  }
 }
 </style>

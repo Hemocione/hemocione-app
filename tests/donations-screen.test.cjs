@@ -115,6 +115,17 @@ test("DonationCard: estilo em tokens e revisão, prompt e clique mantidos", () =
   assert.match(source, /\/donations\/mine\/\$\{props\.donation\.id\}/);
 });
 
+test("CardPendingReviewFooter: ações em pílulas de 48 px, com tokens", () => {
+  const source = read("components/donation/CardPendingReviewFooter.vue");
+  assert.match(source, /min-height:\s*var\(--toque\)/);
+  assert.match(source, /border-radius:\s*var\(--raio-pilula\)/);
+  assert.match(source, /@click\.stop="confirm"/);
+  assert.match(source, /@click\.stop="cancel"/);
+  assert.match(source, /focus-visible/);
+  assert.doesNotMatch(source, /<CommonSecondaryButton/);
+  assert.doesNotMatch(source, hex);
+});
+
 test("componentes substituídos saem do repo", () => {
   for (const file of [
     "components/RegisterDonationFooter.vue",
