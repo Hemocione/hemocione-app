@@ -124,7 +124,7 @@
           </div>
         </section>
       </ElForm>
-      <p v-if="disabledReason" class="account-reason" role="status">
+      <p v-if="disabledReason" id="account-reason" class="account-reason">
         {{ disabledReason }}
       </p>
     </div>
@@ -134,6 +134,7 @@
         :class="{ 'is-loading': loading }"
         :disabled="invalidChanges || loading"
         :aria-busy="loading ? 'true' : undefined"
+        :aria-describedby="disabledReason ? 'account-reason' : undefined"
         @click="handleClick"
         >{{ loading ? "Salvando..." : "Salvar alterações" }}</AppButton
       >

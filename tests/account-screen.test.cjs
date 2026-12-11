@@ -104,9 +104,15 @@ test("Conta: o formulário não ganhou chave nem mudou a ordem", () => {
   ]);
 });
 
-test("Conta: motivo do botão desabilitado em role=status", () => {
+test("Conta: motivo do botão desabilitado ligado por aria-describedby", () => {
   const source = read("pages/account/index.vue");
-  assert.match(source, /role="status"/);
+  assert.match(source, /id="account-reason"/);
+  assert.match(
+    source,
+    /:aria-describedby="disabledReason \? 'account-reason' : undefined"/,
+  );
+  assert.doesNotMatch(source, /role="status"/);
+  assert.doesNotMatch(source, /aria-live/);
   assert.match(source, /invalidReason\(form\)/);
 });
 
