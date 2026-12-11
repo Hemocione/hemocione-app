@@ -3,8 +3,7 @@
     <AvatarWidget />
     <div class="home-greeting__text">
       <h1 class="home-greeting__title">
-        <span class="home-greeting__hello">Olá,</span>
-        <span class="home-greeting__name">{{ name }}</span>
+        <span class="home-greeting__hello">Olá,</span> <span class="home-greeting__name">{{ name }}</span>
       </h1>
       <div v-if="detail || totalCount > 0" class="home-greeting__about">
         <p v-if="detail" class="home-greeting__detail">{{ detail }}</p>
