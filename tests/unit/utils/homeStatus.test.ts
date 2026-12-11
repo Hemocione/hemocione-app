@@ -399,6 +399,45 @@ describe('homeStatusView', () => {
     expect(view.title).toBe('Confirme sua doação de 8 de dezembro')
   })
 
+  it('doação pendente do mesmo ano: o título fica sem o ano', () => {
+    const view = homeStatusView({
+      status: 'able-to-donate',
+      label: ableLabel,
+      confirmedDonationDate: '2026-12-06T15:00:00.000Z',
+      pendingDonationDate: '2026-12-08T15:00:00.000Z',
+      now,
+    })
+    expect(view.title).toBe('Confirme sua doação de 8 de dezembro')
+    expect(view.title).not.toContain('2026')
+  })
+
+  it('doação pendente de outro ano: o título mostra o ano', () => {
+    const view = homeStatusView({
+      status: 'never-donated',
+      label: 'Nunca doou sangue - doe pela primeira vez e salve 4 vidas! 😊',
+      confirmedDonationDate: null,
+      pendingDonationDate: '2025-12-20T15:00:00.000Z',
+      now: new Date(2026, 0, 5, 12, 0),
+    })
+    expect(view.state).toBe('pending-review')
+    expect(view.title).toBe('Confirme sua doação de 20 de dezembro de 2025')
+  })
+
+  it('virada de ano: 31/12 pendente aparece com o ano anterior no dia 1º', () => {
+    const pendingDate = '2025-12-31T15:00:00.000Z'
+    expect(calendarDay(pendingDate)).toEqual({ year: 2025, month: 12, day: 31 })
+
+    const view = homeStatusView({
+      status: 'never-donated',
+      label: 'Nunca doou sangue - doe pela primeira vez e salve 4 vidas! 😊',
+      confirmedDonationDate: null,
+      pendingDonationDate: pendingDate,
+      now: new Date(2026, 0, 1, 0, 30),
+    })
+    expect(view.state).toBe('pending-review')
+    expect(view.title).toBe('Confirme sua doação de 31 de dezembro de 2025')
+  })
+
   it('doação pendente mais antiga: o estado normal permanece', () => {
     const view = homeStatusView({
       status: 'unable-to-donate',

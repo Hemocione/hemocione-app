@@ -232,11 +232,15 @@ export function homeStatusView({
     confirmedDonationDate,
   );
   if (pending && pendingIsNewer) {
+    const pendingTitle =
+      pending.year === now.getFullYear()
+        ? `Confirme sua doação de ${formatLongDate(pending)}`
+        : `Confirme sua doação de ${formatFullDate(pending)}`;
     return {
       state: "pending-review",
       tone: "neutral",
       drop: "empty",
-      title: `Confirme sua doação de ${formatLongDate(pending)}`,
+      title: pendingTitle,
       subtitle:
         "Você fez esta doação? Confirme para ela contar nas suas doações.",
       actions: [
