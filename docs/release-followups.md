@@ -25,7 +25,7 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
   - Início com o estado da doação, um resumo e os avisos.
   - Doações por ano, com o status de cada uma; Registrar doação com busca de hemocentro.
   - Conta reorganizada em seções; mais contraste e textos que se ajustam à fonte grande do sistema.
-- **Android:** `targetSdkVersion = 36` em `android/variables.gradle`, sem mudança neste release. AAB com versionCode 10 (0.5.0), enviado ao Google Play em 2026-12-11, produção, rollout 100%, publicação gerenciada desativada, notas pt-BR de `docs/release-notes/0.5.0.md`. Status: em análise.
+- **Android:** `targetSdkVersion = 36` em `android/variables.gradle`, sem mudança neste release. AAB com versionCode 10 (0.5.0), enviado ao Google Play em 2026-12-11, produção, rollout 100%, publicação gerenciada desativada, notas pt-BR de `docs/release-notes/0.5.0.md`. Status: publicada em 2026-12-11 (a listagem pública mostra a 0.5.0).
 - **iOS:** versão 0.5.0, build 7, arquivada em 2026-12-11. Envio para a App Store em andamento.
 - **Teste:** emulador Android API 36 (`-gpu host`) com conta de dev: Início, Doações, Registrar com teclado, Conta com teclado, gaveta "Mais" a 411 px e com fonte do sistema a 200%, Jogos e voltar. iOS não testado em simulador.
 - **Para a 0.5.1:** histórico da gaveta "Mais" ao fechar, cor do valor do Gênero, chip de conquistas em tela pequena (#118) e rótulos da barra com fonte a 200%.
