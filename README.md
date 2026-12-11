@@ -177,8 +177,7 @@ hemocione-app/
 │   ├── donation/        # Componentes de doação (card, listagem, etc.)
 │   ├── header/          # Componentes de cabeçalho
 │   ├── user/            # Componentes de perfil do usuário
-│   ├── HemocioneHeader.vue
-│   └── RegisterDonationFooter.vue
+│   └── HemocioneHeader.vue
 ├── composables/         # Composables Vue (lógica reutilizável)
 │   ├── usePersistentIframe.ts
 │   ├── usePosthog.ts
