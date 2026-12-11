@@ -119,7 +119,7 @@ function handleAction(action: HomeAction) {
 
 /* Abaixo de 360 px, a gota decorativa sai de cena no estado pendente para o
    texto e a ação caberem na primeira tela. */
-@media (max-width: 359px) {
+@media (max-width: 359.98px) {
   .home-status--pending-review .home-drop {
     display: none;
   }
