@@ -25,6 +25,13 @@ test("Conta: continua rota de aba com a transição de hoje", () => {
   assert.match(source, /mode:\s*"out-in"/);
 });
 
+test("Conta: alinha campos em colunas pela base", () => {
+  const source = read("pages/account/index.vue");
+  const columns = source.match(/\.two-columns\s*\{([^}]*)\}/)?.[1];
+  assert.ok(columns, "regra .two-columns presente");
+  assert.match(columns, /align-items:\s*end\s*;/);
+});
+
 test("Conta: um h1 e sem os antigos cabeçalho e rodapé", () => {
   const source = read("pages/account/index.vue");
   assert.equal((source.match(/<h1[\s>]/g) || []).length, 1, "um único h1");

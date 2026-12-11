@@ -228,6 +228,7 @@
 
 .two-columns {
   display: grid;
+  align-items: end;
   grid-template-columns: 1fr 1fr;
   gap: var(--e-2);
   width: 100%;
