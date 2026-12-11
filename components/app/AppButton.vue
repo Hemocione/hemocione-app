@@ -62,6 +62,13 @@ const rootAttrs = computed(() =>
   color: var(--cor-texto);
 }
 
+.app-button:disabled {
+  border-color: var(--cor-superficie-2);
+  background: var(--cor-superficie-2);
+  color: var(--cor-texto-2);
+  cursor: not-allowed;
+}
+
 .app-button:not(:disabled):active {
   transform: scale(0.98);
 }
