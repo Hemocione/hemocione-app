@@ -126,6 +126,21 @@ test("CardPendingReviewFooter: ações em pílulas de 48 px, com tokens", () => 
   assert.doesNotMatch(source, hex);
 });
 
+test("CardPendingReviewFooter: botões indicam envio com aria-busy e texto", () => {
+  const source = read("components/donation/CardPendingReviewFooter.vue");
+  assert.equal((source.match(/:aria-busy="loading"/g) || []).length, 2);
+  assert.match(
+    source,
+    /loading\s*\?\s*"Confirmando\.\.\."\s*:\s*"Confirmar doação"/,
+  );
+  assert.match(
+    source,
+    /loading\s*\?\s*"Enviando\.\.\."\s*:\s*"Não realizei a doação"/,
+  );
+  assert.match(source, /@click\.stop="confirm"/);
+  assert.match(source, /@click\.stop="cancel"/);
+});
+
 test("componentes substituídos saem do repo", () => {
   for (const file of [
     "components/RegisterDonationFooter.vue",
