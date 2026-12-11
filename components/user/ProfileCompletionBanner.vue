@@ -105,8 +105,19 @@ onUnmounted(clearExpiryTimer);
 </script>
 
 <style scoped>
-.banner {
+.banner.el-alert.is-light {
   width: 100%;
+  border-radius: var(--raio-bloco);
+  background: var(--cor-plasma-fundo);
+  font-family: var(--fonte-texto);
+}
+
+.banner.el-alert.is-light,
+.banner.el-alert.is-light :deep(.el-alert__title),
+.banner.el-alert.is-light :deep(.el-alert__description),
+.banner.el-alert.is-light :deep(.el-alert__icon),
+.banner.el-alert.is-light :deep(.el-alert__close-btn) {
+  color: var(--cor-plasma);
 }
 
 .content {
@@ -117,7 +128,8 @@ onUnmounted(clearExpiryTimer);
 
 .cta {
   font-weight: 600;
-  color: #d1151a;
+  color: var(--cor-texto);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>
