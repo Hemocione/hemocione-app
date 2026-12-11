@@ -104,6 +104,14 @@ test("gota: decorativa, com largura em clamp e variante preenchida", () => {
   assert.match(drop, /--cor-hemacia/);
 });
 
+test("gota: abaixo de 360 px some só no estado pending-review", () => {
+  const card = read("components/home/HomeStatusCard.vue");
+  assert.match(card, /home-status--\$\{view\.state\}/);
+  assert.match(card, /@media \(max-width: 359px\)/);
+  assert.match(card, /\.home-status--pending-review \.home-drop/);
+  assert.match(card, /display: none/);
+});
+
 test("banner: sem o laranja padrão, com os tokens do tema", () => {
   const banner = read("components/user/ProfileCompletionBanner.vue");
   assert.doesNotMatch(banner, /#f6a609/);

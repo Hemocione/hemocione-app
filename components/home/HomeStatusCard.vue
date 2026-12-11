@@ -1,7 +1,7 @@
 <template>
   <section
     class="home-status"
-    :class="`home-status--${view.tone}`"
+    :class="[`home-status--${view.tone}`, `home-status--${view.state}`]"
     aria-labelledby="home-status-title"
   >
     <div class="home-status__body">
@@ -114,6 +114,14 @@ function handleAction(action: HomeAction) {
 @media (max-width: 359.98px) {
   .home-status {
     padding: var(--e-4);
+  }
+}
+
+/* Abaixo de 360 px, a gota decorativa sai de cena no estado pendente para o
+   texto e a ação caberem na primeira tela. */
+@media (max-width: 359px) {
+  .home-status--pending-review .home-drop {
+    display: none;
   }
 }
 </style>
