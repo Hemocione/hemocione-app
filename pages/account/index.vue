@@ -52,10 +52,10 @@
           <div class="account-section__fields">
             <ElFormItem :show-message="false" class="item" prop="bloodType">
               <AccountBloodTypeSelector v-model="form.bloodType" />
-              <ElCheckbox
-                v-model="unknownBloodType"
-                label="Não sei meu tipo sanguíneo"
-              />
+              <label class="account-check">
+                <input type="checkbox" v-model="unknownBloodType" />
+                <span>Não sei meu tipo sanguíneo</span>
+              </label>
             </ElFormItem>
           </div>
         </section>
@@ -225,6 +225,25 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--e-2);
   width: 100%;
+}
+
+.account-check {
+  display: flex;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: var(--toque);
+  color: var(--cor-texto);
+  font: 400 var(--t-3) / 1.4 var(--fonte-texto);
+  cursor: pointer;
+}
+
+.account-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--cor-sangue);
 }
 
 .item {
