@@ -1,149 +1,255 @@
 <template>
   <div class="main">
-    <CommonBackHeader title="Minha conta" icon-direction="left" />
-    <ElForm :model="form" class="form" label-position="top" size="large">
-      <ElFormItem :show-message="false" class="item" label="Nome" prop="givenName" required>
-        <ElInput v-model="form.givenName" placeholder="Nome" />
-      </ElFormItem :show-message="false" class="item">
-      <ElFormItem :show-message="false" class="item" label="Sobrenome" prop="surName" required>
-        <ElInput v-model="form.surName" placeholder="Sobrenome" />
-      </ElFormItem :show-message="false" class="item">
-      <ElFormItem :show-message="false" class="item" label="Email" prop="email" required>
-        <ElInput v-model="form.email" placeholder="Email" />
-      </ElFormItem :show-message="false" class="item">
-      <ElFormItem :show-message="false" class="item" label="CPF" prop="document" required>
-        <CommonMaskedInput mask="###.###.###-##" v-model="form.document" placeholder="123.456.789-10" />
-      </ElFormItem :show-message="false" class="item">
-      <ElDivider />
-      <ElFormItem :show-message="false" class="item" label="Tipo sanguíneo" prop="bloodType" required>
-        <AccountBloodTypeSelector v-model="form.bloodType" />
-        <ElCheckbox
-          v-model="unknownBloodType"
-          label="Não sei meu tipo sanguíneo"
-        />
-      </ElFormItem :show-message="false" class="item">
-      <ElDivider />
-      <div class="two-columns">
-        <ElFormItem :show-message="false" class="item" label="Gênero" prop="gender" required>
-          <ElSelect v-model="form.gender" placeholder="Gênero">
-            <ElOption label="Masculino" value="M" />
-            <ElOption label="Feminino" value="F" />
-            <ElOption label="Prefiro não informar" value="O" />
-          </ElSelect>
-        </ElFormItem :show-message="false" class="item">
-        <ElFormItem :show-message="false" class="item" label="Data de nascimento" prop="birthDate" required>
-          <ElDatePicker
-            v-model="form.birthDate"
-            type="date"
-            format="DD/MM/YYYY"
-          />
-        </ElFormItem :show-message="false" class="item">
-      </div>
-      <ElFormItem :show-message="false" class="item" label="Telefone" prop="phone" required>
-        <CommonMaskedInput mask="(##) #####-####" v-model="form.phone" placeholder="(21) 99999-9999"/>
-      </ElFormItem :show-message="false" class="item">
-      <ElDivider />
-      <div class="two-columns">
-        <ElFormItem :show-message="false" class="item" label="CEP" prop="address_postalCode" required>
-          <CommonMaskedInput mask="#####-###" v-model="form.address_postalCode" placeholder="CEP" />
-        </ElFormItem :show-message="false" class="item">
-        <ElFormItem :show-message="false" class="item" label="Estado" prop="address_state" required>
-          <ElSelect
-            class="item"
-            v-model="form.address_state"
-            placeholder="Estado"
-            :disabled="loadingCepChange"
-            :loading="loadingCepChange"
-            required
-          >
-            <ElOption
-              v-for="state in states"
-              :key="state.value"
-              :label="state.label"
-              :value="state.value"
-            />
-          </ElSelect>
-        </ElFormItem :show-message="false">
-        <ElFormItem :show-message="false" class="item" label="Cidade" prop="address_city" required>
-          <ElSelect
-            class="item"
-            v-model="form.address_city"
-            placeholder="Cidade"
-            :disabled="searchingCities || !form.address_state || !cities?.length || loadingCepChange"
-            :loading="searchingCities || loadingCepChange"
-            required
-          >
-            <ElOption
-              v-for="city in cities"
-              :key="city"
-              :label="city"
-              :value="city"
-            />
-          </ElSelect>
-        </ElFormItem :show-message="false">
-        <ElFormItem :show-message="false" class="item" label="Bairro" prop="address_neighborhood" required>
-          <ElInput v-model="form.address_neighborhood" placeholder="Bairro" />
-        </ElFormItem :show-message="false" class="item">
-        <ElFormItem :show-message="false" class="item" label="Rua" prop="address_street" required>
-          <ElInput v-model="form.address_street" placeholder="Rua" :disabled="loadingCepChange" />
-        </ElFormItem :show-message="false" class="item">
-        <ElFormItem :show-message="false" class="item" label="Número" prop="address_number" required>
-          <ElInput v-model="form.address_number" placeholder="Número" />
-        </ElFormItem :show-message="false" class="item">
-        <ElFormItem :show-message="false" class="item" label="Complemento" prop="address_complement">
-          <ElInput v-model="form.address_complement" placeholder="Complemento" />
-        </ElFormItem :show-message="false" class="item">
-      </div>
-    </ElForm>
-    <CommonCoolFooter hideToggle>
-      <ElButton
-        class="confirm-button"
-        type="primary"
-        size="large"
+    <div class="account-content">
+      <h1 class="account-title">Minha conta</h1>
+      <AccountSummary v-bind="summary" />
+      <ElForm :model="form" class="account-form" label-position="top" size="large">
+        <section class="account-section" aria-labelledby="account-personal-title">
+          <h2 id="account-personal-title" class="account-section__title">Dados pessoais</h2>
+          <div class="account-section__fields">
+            <ElFormItem :show-message="false" class="item" prop="givenName" required>
+              <template #label>Nome<span class="sr-only"> (obrigatório)</span></template>
+              <ElInput v-model="form.givenName" placeholder="Nome" />
+            </ElFormItem>
+            <ElFormItem :show-message="false" class="item" prop="surName" required>
+              <template #label>Sobrenome<span class="sr-only"> (obrigatório)</span></template>
+              <ElInput v-model="form.surName" placeholder="Sobrenome" />
+            </ElFormItem>
+            <ElFormItem :show-message="false" class="item" prop="email" required>
+              <template #label>Email<span class="sr-only"> (obrigatório)</span></template>
+              <ElInput v-model="form.email" placeholder="Email" />
+            </ElFormItem>
+            <ElFormItem :show-message="false" class="item" prop="document" required>
+              <template #label>CPF<span class="sr-only"> (obrigatório)</span></template>
+              <CommonMaskedInput mask="###.###.###-##" v-model="form.document" placeholder="123.456.789-10" />
+            </ElFormItem>
+            <div class="two-columns">
+              <ElFormItem :show-message="false" class="item" label="Gênero" prop="gender" required>
+                <ElSelect v-model="form.gender" placeholder="Gênero" popper-class="account-select-popper">
+                  <ElOption label="Masculino" value="M" />
+                  <ElOption label="Feminino" value="F" />
+                  <ElOption label="Prefiro não informar" value="O" />
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem :show-message="false" class="item" label="Data de nascimento" prop="birthDate" required>
+                <ElDatePicker
+                  v-model="form.birthDate"
+                  type="date"
+                  format="DD/MM/YYYY"
+                  popper-class="account-select-popper"
+                />
+              </ElFormItem>
+            </div>
+            <ElFormItem :show-message="false" class="item" prop="phone" required>
+              <template #label>Telefone<span class="sr-only"> (obrigatório)</span></template>
+              <CommonMaskedInput mask="(##) #####-####" v-model="form.phone" placeholder="(21) 99999-9999" />
+            </ElFormItem>
+          </div>
+        </section>
+
+        <section class="account-section" aria-labelledby="account-blood-title">
+          <h2 id="account-blood-title" class="account-section__title">Tipo sanguíneo</h2>
+          <div class="account-section__fields">
+            <ElFormItem :show-message="false" class="item" prop="bloodType">
+              <AccountBloodTypeSelector v-model="form.bloodType" />
+              <label class="account-check">
+                <input type="checkbox" v-model="unknownBloodType" />
+                <span>Não sei meu tipo sanguíneo</span>
+              </label>
+            </ElFormItem>
+          </div>
+        </section>
+
+        <section class="account-section" aria-labelledby="account-address-title">
+          <h2 id="account-address-title" class="account-section__title">Endereço</h2>
+          <div class="account-section__fields">
+            <div class="two-columns">
+              <ElFormItem :show-message="false" class="item" prop="address_postalCode" required>
+                <template #label>CEP<span class="sr-only"> (obrigatório)</span></template>
+                <CommonMaskedInput mask="#####-###" v-model="form.address_postalCode" placeholder="CEP" />
+              </ElFormItem>
+              <ElFormItem :show-message="false" class="item" prop="address_state" required>
+                <template #label>Estado<span class="sr-only"> (obrigatório)</span></template>
+                <ElSelect
+                  v-model="form.address_state"
+                  placeholder="Estado"
+                  popper-class="account-select-popper"
+                  :disabled="loadingCepChange"
+                  :loading="loadingCepChange"
+                  required
+                >
+                  <ElOption
+                    v-for="state in states"
+                    :key="state.value"
+                    :label="state.label"
+                    :value="state.value"
+                  />
+                </ElSelect>
+              </ElFormItem>
+            </div>
+            <div class="two-columns">
+              <ElFormItem :show-message="false" class="item" prop="address_city" required>
+                <template #label>Cidade<span class="sr-only"> (obrigatório)</span></template>
+                <ElSelect
+                  v-model="form.address_city"
+                  placeholder="Cidade"
+                  popper-class="account-select-popper"
+                  :disabled="searchingCities || !form.address_state || !cities?.length || loadingCepChange"
+                  :loading="searchingCities || loadingCepChange"
+                  required
+                >
+                  <ElOption
+                    v-for="city in cities"
+                    :key="city"
+                    :label="city"
+                    :value="city"
+                  />
+                </ElSelect>
+              </ElFormItem>
+              <ElFormItem :show-message="false" class="item" label="Bairro" prop="address_neighborhood" required>
+                <ElInput v-model="form.address_neighborhood" placeholder="Bairro" />
+              </ElFormItem>
+            </div>
+            <div class="two-columns">
+              <ElFormItem :show-message="false" class="item" label="Rua" prop="address_street" required>
+                <ElInput v-model="form.address_street" placeholder="Rua" :disabled="loadingCepChange" />
+              </ElFormItem>
+              <ElFormItem :show-message="false" class="item" label="Número" prop="address_number" required>
+                <ElInput v-model="form.address_number" placeholder="Número" />
+              </ElFormItem>
+            </div>
+            <ElFormItem :show-message="false" class="item" label="Complemento" prop="address_complement">
+              <ElInput v-model="form.address_complement" placeholder="Complemento" />
+            </ElFormItem>
+          </div>
+        </section>
+      </ElForm>
+      <p v-if="disabledReason" id="account-reason" class="account-reason">
+        {{ disabledReason }}
+      </p>
+    </div>
+    <AppActionFooter>
+      <AppButton
+        class="footer-button"
+        :class="{ 'is-loading': loading }"
         :disabled="invalidChanges || loading"
-        :loading="loading"
+        :aria-busy="loading ? 'true' : undefined"
+        :aria-describedby="disabledReason ? 'account-reason' : undefined"
         @click="handleClick"
-        >Salvar alterações</ElButton
+        >{{ loading ? "Salvando..." : "Salvar alterações" }}</AppButton
       >
-    </CommonCoolFooter>
+    </AppActionFooter>
   </div>
 </template>
 
 <style scoped>
-.confirm-button {
-  height: 100%;
+.main {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  min-height: 100%;
+  background: var(--cor-fundo);
+}
+
+.account-content {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--e-5);
+  width: 100%;
+  max-width: 640px;
+  padding: var(--e-3) var(--e-4)
+    calc(var(--toque) + var(--e-5) + var(--e-1) + env(safe-area-inset-bottom));
+}
+
+.account-title {
+  margin: 0;
+  color: var(--cor-texto);
+  font: 700 var(--t-4) / 1.2 var(--fonte-marca);
+}
+
+.account-reason {
+  margin: 0;
+  color: var(--cor-texto-2);
+  font: 400 var(--t-2) / 1.4 var(--fonte-texto);
+}
+
+.account-form {
+  --el-color-primary: var(--cor-sangue);
+  --el-color-danger: var(--cor-sangue);
+  --el-color-error: var(--cor-sangue);
+  --el-text-color-regular: var(--cor-texto);
+  --el-text-color-placeholder: var(--cor-texto-2);
+  --el-text-color-secondary: var(--cor-texto-2);
+  --el-border-color: var(--cor-borda);
+  --el-border-color-hover: var(--cor-foco);
+  --el-border-color-light: var(--cor-borda);
+  --el-fill-color-blank: var(--cor-superficie);
+  --el-disabled-bg-color: var(--cor-superficie-2);
+  --el-disabled-text-color: var(--cor-texto-2);
+  --el-disabled-border-color: var(--cor-borda);
+  --el-border-radius-base: var(--raio-campo);
+
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--e-5);
+  width: 100%;
+}
+
+.account-section {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--e-4);
+  width: 100%;
+  padding: var(--e-4);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-bloco);
+  background: var(--cor-superficie);
+}
+
+.account-section__title {
+  margin: 0;
+  color: var(--cor-texto);
+  font: 700 var(--t-3) / 1.3 var(--fonte-texto);
+}
+
+.account-section__fields {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--e-4);
+  width: 100%;
 }
 
 .two-columns {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: var(--e-2);
   width: 100%;
 }
 
-p {
-  font-size: 1em;
-  margin: 1em 0;
-  color: var(--black-80);
-}
-
-.form {
+.account-check {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;  
-  width: 100%;
-  padding: 1rem 1rem 1rem 1rem;
-  height: calc(100dvh - var(--subheader-size) - 90px - var(--navbar-size) - var(--bottombar-size));
-  overflow-y: auto;
-}
-.main {
-  position: relative;
-  display: flex;
-  flex-direction: column;
+  box-sizing: border-box;
   align-items: center;
-  width: 100%;
-  min-height: 100%;
+  gap: var(--e-3);
+  min-height: var(--toque);
+  color: var(--cor-texto);
+  font: 400 var(--t-3) / 1.4 var(--fonte-texto);
+  cursor: pointer;
+}
+
+.account-check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--cor-sangue);
 }
 
 .item {
@@ -152,7 +258,135 @@ p {
 }
 
 .item:deep(.el-form-item__label) {
-  margin-bottom: 6px !important;
+  margin-bottom: var(--e-2) !important;
+  color: var(--cor-texto);
+  font: 700 var(--t-2) / 1.3 var(--fonte-texto);
+}
+
+.account-form :deep(.el-input__wrapper),
+.account-form :deep(.el-select__wrapper) {
+  min-height: var(--toque);
+  padding: 0 var(--e-4);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  box-shadow: 0 0 0 1.5px var(--cor-borda) inset;
+}
+
+.account-form :deep(.el-input__wrapper.is-focus),
+.account-form :deep(.el-select__wrapper.is-focused) {
+  box-shadow: 0 0 0 2px var(--cor-foco) inset;
+}
+
+.account-form :deep(.el-input.is-disabled .el-input__wrapper),
+.account-form :deep(.el-select.is-disabled .el-select__wrapper) {
+  background: var(--cor-superficie-2);
+  box-shadow: 0 0 0 1.5px var(--cor-borda) inset;
+}
+
+.account-form :deep(.el-input__inner) {
+  height: calc(var(--toque) - 3px);
+  color: var(--cor-texto);
+  font-size: 16px;
+}
+
+.account-form :deep(.el-select__wrapper) {
+  color: var(--cor-texto);
+}
+
+.account-form :deep(.el-select__placeholder) {
+  color: var(--cor-texto-2);
+}
+
+.account-form :deep(.el-select),
+.account-form :deep(.el-date-editor.el-input) {
+  width: 100%;
+}
+
+.account-form :deep(.el-date-editor.el-input) {
+  height: auto;
+}
+
+.account-form :deep(.masked-input) {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--toque);
+  padding: 0 var(--e-4);
+  border: 1.5px solid var(--cor-borda);
+  border-radius: var(--raio-campo);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+  font: 400 16px / 1.3 var(--fonte-texto);
+}
+
+.account-form :deep(.masked-input)::placeholder {
+  color: var(--cor-texto-2);
+}
+
+.account-form :deep(.masked-input):focus {
+  border-color: var(--cor-foco);
+}
+
+.account-form :deep(.masked-input):disabled {
+  background: var(--cor-superficie-2);
+  color: var(--cor-texto-2);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:global(.account-select-popper) {
+  --el-bg-color-overlay: var(--cor-superficie);
+  --el-border-color-light: var(--cor-borda);
+  --el-text-color-regular: var(--cor-texto);
+  --el-color-primary: var(--cor-sangue);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-campo);
+}
+
+:global(.account-select-popper .el-select-dropdown__item) {
+  min-height: 44px;
+  color: var(--cor-texto);
+  font: 400 var(--t-3) / 1.3 var(--fonte-texto);
+}
+
+:global(.account-select-popper .el-select-dropdown__item.is-selected) {
+  color: var(--cor-sangue);
+  font-weight: 700;
+}
+
+:global(.account-select-popper .el-select-dropdown__item.is-hovering) {
+  background: var(--cor-superficie-2);
+}
+
+:global(.account-select-popper .el-date-table td.available:hover) {
+  color: var(--cor-sangue);
+}
+
+:global(.account-select-popper .el-date-table td.current:not(.disabled) .el-date-table-cell__text) {
+  background: var(--cor-sangue);
+  color: var(--cor-sobre-sangue);
+}
+
+@media (max-width: 359.98px) {
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.footer-button.is-loading:disabled {
+  border-color: var(--cor-sangue);
+  background: var(--cor-sangue);
+  color: var(--cor-sobre-sangue);
+  cursor: progress;
 }
 </style>
 
@@ -160,6 +394,7 @@ p {
 import { cloneDeep } from "lodash";
 import { useUserStore, type UserUpdate } from "@/stores/user";
 import { useAvatarStore } from "@/stores/avatar";
+import { hasValidEmail, invalidReason } from "~/utils/accountSummary";
 
 definePageMeta({
   bottomBar: true,
@@ -172,6 +407,17 @@ definePageMeta({
 const userStore = useUserStore();
 const userCopy = cloneDeep(userStore.user)!;
 const addressCopy = userCopy?.addresses?.[0];
+
+const summary = computed(() => {
+  const metrics = userStore.userWithMetrics;
+  return {
+    givenName: metrics?.givenName ?? "",
+    surName: metrics?.surName ?? "",
+    bloodType: metrics?.bloodType ?? "",
+    donations: metrics?.donations ?? [],
+    totalDonations: metrics?.totalDonations ?? 0,
+  };
+});
 
 const phoneNoCountryCode = userCopy?.phone?.replace("+55", "");
 
@@ -256,21 +502,21 @@ const requiredFields: (keyof typeof form)[] = [
 
 const documentCorrectLength = computed(() => form.document.length === 11);
 const phoneCorrectLength = computed(() => form.phone.length === 11);
-const isValidEmail = computed(() => {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(form.email);
-});
+const isValidEmail = computed(() => hasValidEmail(form.email));
 
 const invalidChanges = computed(() => {
   return persistedStateHash === encodeBase64(form) || !validAddress.value || requiredFields.some(field => !form[field]) || !documentCorrectLength.value || !phoneCorrectLength.value || !isValidEmail.value;
 });
 
+const disabledReason = computed(() => invalidReason(form));
+
 const handleClick = async () => {
+  if (loading.value) return;
   loading.value = true;
-  persistedStateHash = encodeBase64(form);
-  // in the future, use the persisted state hash for adding a confirmation thing
+  const attemptHash = encodeBase64(form);
   try {
     await userStore.updateUser(getUserUpdatePayload());
+    persistedStateHash = attemptHash;
     HemoMessage({
       type: 'success',
       message: "Alterações salvas com sucesso."
@@ -285,8 +531,9 @@ const handleClick = async () => {
       type: 'error',
       message: "Erro ao salvar alterações."
     })
+  } finally {
+    loading.value = false;
   }
-  loading.value = false;
 };
 
 const states = getEstadosListWithLabel();
