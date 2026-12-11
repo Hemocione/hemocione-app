@@ -301,6 +301,10 @@
   width: 100%;
 }
 
+.account-form :deep(.el-date-editor.el-input) {
+  height: auto;
+}
+
 .account-form :deep(.masked-input) {
   box-sizing: border-box;
   width: 100%;
