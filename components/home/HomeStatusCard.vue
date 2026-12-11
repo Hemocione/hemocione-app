@@ -84,6 +84,10 @@ function handleAction(action: HomeAction) {
   gap: var(--e-4);
 }
 
+.home-status__body :deep(.home-drop) {
+  width: min(22vw, 5rem);
+}
+
 .home-status__text {
   display: flex;
   min-width: 0;
