@@ -91,7 +91,7 @@ function handleAction(action: HomeAction) {
 
 .home-status__text {
   display: flex;
-  flex: 1 1 11rem;
+  flex: 1 1 9rem;
   min-width: 0;
   flex-direction: column;
   gap: var(--e-1);

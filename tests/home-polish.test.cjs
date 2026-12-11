@@ -136,7 +136,7 @@ test("status: título mantém palavras inteiras e gota quebra abaixo do texto", 
 
   const textRule = card.match(/\.home-status__text\s*\{([^}]+)\}/);
   assert.ok(textRule, "coluna de texto do status sem regra CSS");
-  assert.match(textRule[1], /flex:\s*1\s+1\s+11rem/);
+  assert.match(textRule[1], /flex:\s*1\s+1\s+9rem/);
 });
 
 test("banner: sem o laranja padrão, com os tokens do tema", () => {
