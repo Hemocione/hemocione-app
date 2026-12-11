@@ -6,8 +6,28 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 - **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
   - **JDK:** use o `openjdk@21` do brew, que já está no Mac. O `openjdk@23` não existe mais, e o `openjdk` 27 não roda no Gradle 8.14.3 do projeto. Antes do build, confira com `ls /opt/homebrew/opt/openjdk@21`.
+  - **`~/.zshrc` do Mac:** ele exporta `JAVA_HOME=/opt/homebrew/opt/openjdk@23`, um diretório que não existe. Num `zsh -l` ou `zsh -i`, esse valor substitui o `JAVA_HOME` passado antes do comando. O Gradle falha com "JAVA_HOME is set to an invalid directory". Faça o `export JAVA_HOME=...` dentro do shell, depois de o perfil carregar.
 - **iOS:** no macOS, com o Xcode logado no time `JGY96PPKZK`, rode `scripts/release-ios.sh`. O script faz o archive e o upload para o App Store Connect via `ios/App/ExportOptions.plist`.
 - **Play Console e App Store Connect pelo Chrome do Mac (CDP):** a cada nova sessão de depuração remota, o Chrome mostra o pedido "Allow remote debugging". Alguém precisa clicar em "Allow" na tela do Mac. Só uma conexão por vez: feche a anterior antes de abrir outra.
+
+### Ordem dos portões (usada na 0.5.0)
+
+Cada portão só começa depois que o anterior fecha.
+
+1. **Código:** os fixes e o bump de versão vão em PR para `develop`. O rei faz o merge com a palavra do Guima, porque o repo é de produção.
+2. **Aprovação:** o Guima aprova a versão num cartão.
+3. **Web:** o rei faz o release `develop` → `main` e cria a tag `vX.Y.Z`.
+4. **Re-teste Android:** rode o roteiro nativo no emulador, na árvore da tag, com uma conta de dev. Use `-gpu host` em modo headless (`-no-window`). Com `swiftshader`, o emulador trava a página por segundos e gera prints quebrados que não vêm do app. Meça pelo DOM via CDP e guarde print da tela e do WebView. Resultado limpo = nenhum defeito novo.
+5. **AAB:** gere o AAB na árvore da tag, com o emulador fechado. Nunca rode Gradle com emulador ou simulador ligado. Confira:
+   - `versionCode`, `versionName` e `applicationId` no manifesto mesclado do release;
+   - `jarsigner -verify` com o resultado "jar verified.";
+   - nenhuma string de dev em nenhum arquivo do AAB: `hemocione-id-dev`, `devHemocioneId`, `.d.hemocione`;
+   - tamanho e sha256 do AAB.
+
+   Ocorrência conhecida: a lista de origens do `@hemocione/sdk` 0.4.0 (`chat.d.hemocione.com.br` e `id.d.hemocione.com.br`). Ela é fixa no SDK e foi aceita na 0.5.0. Qualquer outra ocorrência para o release.
+6. **Play:** com o GO do rei e o "agora" do Guima, conecte ao Chrome do Mac e espere o "Allow". Abra o Console com `?authuser=` na URL; não clique no seletor de conta. Siga esta ordem: produção, "Criar nova versão", upload do AAB, confira o `versionCode` no Console, notas pt-BR do `docs/release-notes/X.Y.Z.md` sem edição, "Avançar", "Salvar", "Visão geral da publicação". Envie para revisão só se a lista de mudanças tiver apenas esta versão.
+7. **iOS:** crie a sessão tmux `release` com `security unlock-keychain ~/Library/Keychains/login.keychain-db && caffeinate -i scripts/release-ios.sh 2>&1 | tee ~/release-ios-X.Y.Z.log`. O Guima digita a senha do keychain. Acompanhe só pelo log e pelo `ps`. Sucesso = "Upload succeeded" e "** EXPORT SUCCEEDED **". Com o build processado, envie a versão no App Store Connect.
+8. **Higiene da conexão CDP:** a conexão vê o Chrome inteiro do Guima. Use só abas suas e não leia outras. Mantenha uma conexão aberta durante a loja. No fim de cada loja, feche as suas abas, encerre o processo local da conexão e confira que nenhum processo ficou.
 
 ## Pendentes
 
