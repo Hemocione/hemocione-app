@@ -144,8 +144,16 @@ test("a barra tem alvo de 48 px, altura com safe area e z-index acima do avatar"
   assert.match(bottomBar, /border-top:\s*1px solid var\(--cor-divisor\)/);
   assert.match(bottomBar, /font-size:\s*var\(--t-1\)/);
   assert.match(bottomBar, /font-weight:\s*600/);
-  assert.match(bottomBar, /--cor-hemacia/);
-  assert.match(bottomBar, /--cor-sangue-forte/);
+  assert.doesNotMatch(bottomBar, /--cor-hemacia/);
+  assert.doesNotMatch(bottomBar, /--cor-sangue-forte/);
+  assert.match(bottomBar, /--cor-sangue/);
+  assert.match(bottomBar, /app-bottom-bar__pill::before/);
+  assert.match(bottomBar, /width:\s*24px/);
+  assert.match(bottomBar, /height:\s*3px/);
+  assert.match(bottomBar, /border-radius:\s*3px/);
+  assert.match(bottomBar, /font-weight:\s*700/);
+  assert.match(bottomBar, /item\.id === active && !isOpen/);
+  assert.match(bottomBar, /:aria-current="item\.id === active \? 'page' : undefined"/);
 });
 
 test("a barra nao usa inert e nenhum nav tem inert", () => {
