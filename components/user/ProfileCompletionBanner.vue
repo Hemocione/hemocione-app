@@ -128,7 +128,8 @@ onUnmounted(clearExpiryTimer);
 
 .cta {
   font-weight: 600;
-  color: var(--cor-sangue-forte);
+  color: var(--cor-texto);
   text-decoration: underline;
+  text-underline-offset: 2px;
 }
 </style>
