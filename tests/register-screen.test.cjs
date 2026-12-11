@@ -102,6 +102,21 @@ test("Registrar: data nativa com max, apoio e erro", () => {
   assert.match(page, /dateInputToDonationDate/);
 });
 
+test("Registrar: o dia de hoje é recalculado no uso", () => {
+  const page = read("pages/donations/new.vue");
+  assert.match(page, /const now = ref\(new Date\(\)\);/);
+  assert.match(
+    page,
+    /const today = computed\(\(\) => todayInputValue\(now\.value\)\);/,
+  );
+  assert.match(page, /now\.value = new Date\(\);/);
+  assert.match(page, /@focus="refreshToday"/);
+  assert.match(page, /isFutureDay\(form\.date, now\.value\)/);
+  assert.match(page, /now: now\.value/);
+  assert.match(page, /refreshToday\(\);\s*\n\s*loading\.value = true;/);
+  assert.match(page, /date: today\.value/);
+});
+
 test("Registrar: mantém o texto de hoje e não promete status", () => {
   const page = read("pages/donations/new.vue");
   assert.match(page, /Olá, \{\{ userName \?\? "doador" \}\}!/);

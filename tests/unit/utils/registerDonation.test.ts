@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 // As regras de calendário usam o dia local do aparelho, então o fuso é fixado
 // antes de qualquer Date ser construído.
@@ -229,6 +229,37 @@ describe("dateInputToDonationDate", () => {
     expect(dateInputToDonationDate("2026-12-01")).toBe(
       "2026-12-01T15:00:00.000Z",
     );
+  });
+});
+
+describe("virada da meia-noite", () => {
+  it("o dia de hoje e a validação acompanham o relógio", () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 9, 23, 59));
+      expect(todayInputValue()).toBe("2026-12-09");
+      expect(isFutureDay("2026-12-10")).toBe(true);
+      expect(
+        canSubmit({
+          bankName: "Hemocentro Regional Centro",
+          notFound: false,
+          date: "2026-12-10",
+        }),
+      ).toBe(false);
+
+      vi.setSystemTime(new Date(2026, 11, 10, 0, 1));
+      expect(todayInputValue()).toBe("2026-12-10");
+      expect(isFutureDay("2026-12-10")).toBe(false);
+      expect(
+        canSubmit({
+          bankName: "Hemocentro Regional Centro",
+          notFound: false,
+          date: "2026-12-10",
+        }),
+      ).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
