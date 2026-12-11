@@ -72,11 +72,11 @@
         </li>
       </ul>
       <p
-        v-if="open && !visibleBanks.length"
         class="app-blood-bank-picker__empty"
+        :class="{ 'app-blood-bank-picker__empty--hidden': !emptyMessage }"
         role="status"
       >
-        Nenhum local encontrado
+        {{ emptyMessage }}
       </p>
     </div>
     <p
@@ -149,6 +149,12 @@ const visibleBanks = computed(() =>
     props.banks,
     pristineSelection.value ? "" : (props.text ?? ""),
   ),
+);
+
+const emptyMessage = computed(() =>
+  open.value && visibleBanks.value.length === 0
+    ? "Nenhum local encontrado"
+    : "",
 );
 
 const selectedIndex = computed(() =>
@@ -457,6 +463,18 @@ const onKeydown = (event: KeyboardEvent) => {
   background: var(--cor-superficie);
   color: var(--cor-texto-2);
   font-size: var(--t-2);
+}
+
+.app-blood-bank-picker__empty--hidden {
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  background: none;
+  white-space: nowrap;
 }
 
 .app-blood-bank-picker__address {

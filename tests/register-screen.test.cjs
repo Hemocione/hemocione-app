@@ -149,6 +149,17 @@ test("AppBloodBankPicker: teclado, mensagem e funções puras", () => {
   assert.match(picker, /aria-describedby/);
 });
 
+test("AppBloodBankPicker: a região de status fica sempre no DOM", () => {
+  const picker = read("components/app/AppBloodBankPicker.vue");
+  const region = picker.match(/<p\s[\s\S]*?role="status"[\s\S]*?<\/p>/);
+  assert.ok(region, "região de status ausente");
+  assert.doesNotMatch(region[0], /\bv-if\b/, "região não pode ser criada sob demanda");
+  assert.match(region[0], /\{\{\s*emptyMessage\s*\}\}/);
+  assert.match(region[0], /__empty--hidden/);
+  assert.match(picker, /const emptyMessage = computed/);
+  assert.match(picker, /Nenhum local encontrado/);
+});
+
 test("AppActionFooter: rodapé fixo com safe area e tokens", () => {
   const footer = read("components/app/AppActionFooter.vue");
   assert.match(footer, /position: fixed/);
