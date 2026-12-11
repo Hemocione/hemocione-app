@@ -55,6 +55,7 @@
 
 .header {
   display: flex;
+  flex-wrap: wrap;
   box-sizing: border-box;
   align-items: center;
   justify-content: space-between;

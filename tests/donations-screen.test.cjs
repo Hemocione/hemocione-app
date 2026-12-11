@@ -31,6 +31,7 @@ test("Doações: Registrar é AppButton para /donations/new", () => {
   const source = read("pages/donations/index.vue");
   assert.match(source, /<AppButton[^>]*to="\/donations\/new"/);
   assert.match(source, /Registrar/);
+  assert.match(source, /\.header \{[\s\S]*?display:\s*flex;[\s\S]*?flex-wrap:\s*wrap;[\s\S]*?gap:\s*var\(--e-3\);/);
 });
 
 test("Doações: mantém fetchAchievements no onMounted e o pageTransition", () => {
