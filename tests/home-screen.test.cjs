@@ -124,6 +124,7 @@ test("HomeStatusCard e HomeDrop: título com aria-labelledby, gota decorativa, s
   assert.match(cardSource, /confirmedLastDonation/);
   assert.doesNotMatch(cardSource, /overflow-wrap:\s*anywhere/);
   assert.match(cardSource, /overflow-wrap:\s*break-word/);
+  assert.match(cardSource, /:deep\(\.home-drop\) \{[\s\S]*?width:\s*min\(22vw,\s*5rem\);/);
   assert.match(read(drop), /aria-hidden="true"/);
   assert.match(read(drop), /clamp\(3\.5rem, 22vw, 5rem\)/);
   assert.doesNotMatch(read(drop), /role="img"|:aria-label="label"/);
