@@ -129,7 +129,8 @@ test("banner: sem o laranja padrão, com os tokens do tema", () => {
   assert.doesNotMatch(banner, hex);
   assert.match(banner, /--cor-plasma-fundo/);
   assert.match(banner, /--cor-plasma/);
-  assert.match(banner, /--cor-sangue-forte/);
+  assert.match(banner, /\.cta \{[\s\S]*?font-weight:\s*600;[\s\S]*?color:\s*var\(--cor-texto\);[\s\S]*?text-decoration:\s*underline;[\s\S]*?text-underline-offset:\s*2px;/);
+  assert.doesNotMatch(banner, /\.cta \{[^}]*--cor-sangue-forte/);
   assert.match(banner, /--raio-bloco/);
   assert.match(banner, /:deep\(/);
 });

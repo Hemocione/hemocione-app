@@ -54,6 +54,8 @@ test("AppChip: variantes ready, accent e danger, alvo de 48 px quando é link", 
   assert.match(source, /--cor-apto-fundo/);
   assert.match(source, /--cor-plasma-fundo/);
   assert.match(source, /--cor-hemacia/);
+  assert.match(source, /\.app-chip--danger \.app-chip__pilula \{[\s\S]*?background:\s*var\(--cor-hemacia\);[\s\S]*?color:\s*var\(--cor-texto\);/);
+  assert.doesNotMatch(source, /\.app-chip--danger \.app-chip__pilula \{[^}]*--cor-sangue-forte/);
   assert.match(source, /min-height:\s*var\(--toque\)/);
 });
 
