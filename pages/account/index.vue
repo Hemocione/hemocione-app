@@ -1,7 +1,9 @@
 <template>
   <div class="main">
-    <CommonBackHeader title="Minha conta" icon-direction="left" />
-    <ElForm :model="form" class="form" label-position="top" size="large">
+    <div class="account-content">
+      <h1 class="account-title">Minha conta</h1>
+      <AccountSummary v-bind="summary" />
+      <ElForm :model="form" class="form" label-position="top" size="large">
       <ElFormItem :show-message="false" class="item" label="Nome" prop="givenName" required>
         <ElInput v-model="form.givenName" placeholder="Nome" />
       </ElFormItem :show-message="false" class="item">
@@ -95,6 +97,7 @@
         </ElFormItem :show-message="false" class="item">
       </div>
     </ElForm>
+    </div>
     <CommonCoolFooter hideToggle>
       <ElButton
         class="confirm-button"
@@ -140,10 +143,28 @@ p {
 .main {
   position: relative;
   display: flex;
+  box-sizing: border-box;
   flex-direction: column;
   align-items: center;
   width: 100%;
   min-height: 100%;
+  background: var(--cor-fundo);
+}
+
+.account-content {
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--e-5);
+  width: 100%;
+  max-width: 640px;
+  padding: var(--e-3) var(--e-4) var(--e-5);
+}
+
+.account-title {
+  margin: 0;
+  color: var(--cor-texto);
+  font: 700 var(--t-4) / 1.2 var(--fonte-marca);
 }
 
 .item {
@@ -172,6 +193,17 @@ definePageMeta({
 const userStore = useUserStore();
 const userCopy = cloneDeep(userStore.user)!;
 const addressCopy = userCopy?.addresses?.[0];
+
+const summary = computed(() => {
+  const metrics = userStore.userWithMetrics;
+  return {
+    givenName: metrics?.givenName ?? "",
+    surName: metrics?.surName ?? "",
+    bloodType: metrics?.bloodType ?? "",
+    donations: metrics?.donations ?? [],
+    totalDonations: metrics?.totalDonations ?? 0,
+  };
+});
 
 const phoneNoCountryCode = userCopy?.phone?.replace("+55", "");
 
