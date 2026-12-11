@@ -52,6 +52,7 @@ const totalCount = computed(() => achievements.value.length);
 .home-greeting {
   display: flex;
   box-sizing: border-box;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--e-3);
   width: 100%;
@@ -61,7 +62,7 @@ const totalCount = computed(() => achievements.value.length);
 .home-greeting__text {
   display: flex;
   box-sizing: border-box;
-  flex: 1 1 auto;
+  flex: 1 1 11rem;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--e-2);
