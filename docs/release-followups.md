@@ -4,8 +4,13 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ## Como gerar um release
 
-- **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
+- **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
+  - **JDK:** use o `openjdk@21` do brew, que já está no Mac. O `openjdk@23` não existe mais, e o `openjdk` 27 não roda no Gradle 8.14.3 do projeto. Antes do build, confira com `ls /opt/homebrew/opt/openjdk@21`.
+  - **`~/.zshrc` do Mac:** ele exporta `JAVA_HOME=/opt/homebrew/opt/openjdk@23`, um diretório que não existe. Num `zsh -l` ou `zsh -i`, esse valor substitui o `JAVA_HOME` passado antes do comando. O Gradle falha com "JAVA_HOME is set to an invalid directory". Faça o `export JAVA_HOME=...` dentro do shell, depois de o perfil carregar.
 - **iOS:** no macOS, com o Xcode logado no time `JGY96PPKZK`, rode `scripts/release-ios.sh`. O script faz o archive e o upload para o App Store Connect via `ios/App/ExportOptions.plist`.
+- **Play Console e App Store Connect pelo Chrome do Mac (CDP):** a cada nova sessão de depuração remota, o Chrome mostra o pedido "Allow remote debugging". Alguém precisa clicar em "Allow" na tela do Mac. Só uma conexão por vez: feche a anterior antes de abrir outra.
+- **Teste nativo antes do upload:** rode o emulador Android com `-gpu host` (pode ser headless, `-no-window`). Com `swiftshader`, o emulador trava a página por segundos e gera capturas quebradas que não vêm do app.
+- **Conferência do AAB:** `jarsigner -verify` deve dar "jar verified.", e nenhum arquivo do AAB deve conter `hemocione-id-dev`, `devHemocioneId` ou `.d.hemocione`. Exceção conhecida: a lista de origens fixa do `@hemocione/sdk` 0.4.0 (`chat.d.hemocione.com.br` e `id.d.hemocione.com.br`).
 
 ## Pendentes
 
@@ -15,16 +20,22 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ### v0.5.0 — 2026-12-11
 
-- **Conteúdo:** redesenho do app (PRs #111-#114 e o fix da Conta). Notas em `docs/release-notes/0.5.0.md`.
-- **Android:** `targetSdkVersion = 36` em `android/variables.gradle`, sem mudança neste release. O AAB novo (versionCode 10) sai com API 36 e limpa o alerta "segmentar API 36" se ele vier de build antigo em faixa de teste.
-- **Status:** preparando release (web e lojas).
+- **Conteúdo:** redesenho do app (PRs #111-#114, o fix de alinhamento da Conta, o ajuste dos rótulos da barra e o fix da rolagem horizontal da gaveta "Mais"). Notas em `docs/release-notes/0.5.0.md`.
+  - Logo e barra de topo novas; barra inferior com Início, Doações, Conquistas, Conta e Mais.
+  - Início com o estado da doação, um resumo e os avisos.
+  - Doações por ano, com o status de cada uma; Registrar doação com busca de hemocentro.
+  - Conta reorganizada em seções; mais contraste e textos que se ajustam à fonte grande do sistema.
+- **Android:** `targetSdkVersion = 36` em `android/variables.gradle`, sem mudança neste release. AAB com versionCode 10 (0.5.0), enviado ao Google Play em 2026-12-11, produção, rollout 100%, publicação gerenciada desativada, notas pt-BR de `docs/release-notes/0.5.0.md`. Status: publicada em 2026-12-11 (a listagem pública mostra a 0.5.0).
+- **iOS:** versão 0.5.0, build 7, arquivada em 2026-12-11. Envio para a App Store em andamento.
+- **Teste:** emulador Android API 36 (`-gpu host`) com conta de dev: Início, Doações, Registrar com teclado, Conta com teclado, gaveta "Mais" a 411 px e com fonte do sistema a 200%, Jogos e voltar. iOS não testado em simulador.
+- **Para a 0.5.1:** histórico da gaveta "Mais" ao fechar, cor do valor do Gênero, chip de conquistas em tela pequena (#118) e rótulos da barra com fonte a 200%.
 
 ### v0.4.2 — 2026-10-23
 
 - **Conteúdo:** o Hemárcio guia o doador pelo app. Botões de produto (`showProductLink` no chat) e links de produto abrem a página do app via SDK 0.4.0 (`hemocione-chat:navigate`, `onNavigate` na `/hemarcio`, rotas em `isAppRoute`). O iframe persistente recarrega numa página específica (`utils/persistentIframe.ts`). Notas em `docs/release-notes/0.4.2.md`.
 - **Teste:** E2E com bundle estático, chat.d e usuário de dev: botão "Abrir Jogos" → `/jogos`; evento do card no chat → `/events/event/<slug>` com o iframe recarregado.
 - **Status:** web em produção (app.hemocione.com.br). Enviada às lojas em 2026-10-26. Play: versionCode 9, 100%, publicada em 2026-10-26. App Store: build 6, "Aguardando revisão", lançamento automático após aprovação (a 0.4.1 está "Pronto para distribuição").
-- **Store via CDP:** o Chrome do Mac tem vários perfis. Use o perfil com `guima@hemocione.com.br` (`u/3`); o perfil da Vammo abre a tela de termos do Play.
+- **Store via CDP:** o Chrome do Mac pode ter vários perfis. Abra o Console pelo perfil que tem acesso ao Play Console e escolha a conta pela URL; não troque de perfil pela interface.
 
 ### v0.4.1 — 2026-10-23
 
