@@ -4,13 +4,13 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ## Como gerar um release
 
-- **Android:** crie `android/keystore.properties` (gitignored; `storeFile=../hemocione.keystore`, `storePassword`, `keyAlias`, `keyPassword`) e rode `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
+- **Android:** crie `android/keystore.properties` (gitignored) com a configuração local de assinatura e rode `JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home scripts/release-android.sh`. Envie o `app-release.aab` no Play Console.
   - **JDK:** use o `openjdk@21` do brew, que já está no Mac. O `openjdk@23` não existe mais, e o `openjdk` 27 não roda no Gradle 8.14.3 do projeto. Antes do build, confira com `ls /opt/homebrew/opt/openjdk@21`.
-  - **`~/.zshrc` do Mac:** ele exporta `JAVA_HOME=/opt/homebrew/opt/openjdk@23`, um diretório que não existe. Num `zsh -l` ou `zsh -i`, esse valor substitui o `JAVA_HOME` passado antes do comando. O Gradle falha com "JAVA_HOME is set to an invalid directory". Faça o `export JAVA_HOME=...` dentro do shell, depois de o perfil carregar.
-- **iOS:** no macOS, com o Xcode logado no time `JGY96PPKZK`, rode `scripts/release-ios.sh`. O script faz o archive e o upload para o App Store Connect via `ios/App/ExportOptions.plist`.
+  - **`~/.zshrc` do Mac:** ele exporta `JAVA_HOME=/opt/homebrew/opt/openjdk@23`, um diretório que não existe. Em shell interativo (`zsh -i`, como o terminal normal do Mac), esse valor substitui o `JAVA_HOME` passado antes do comando. O Gradle falha com "JAVA_HOME is set to an invalid directory". Faça o `export JAVA_HOME=...` dentro do shell, depois de o perfil carregar.
+- **iOS:** no macOS, com o Xcode logado no time de assinatura da App Store, rode `scripts/release-ios.sh`. O script faz o archive e o upload para o App Store Connect via `ios/App/ExportOptions.plist`.
 - **Play Console e App Store Connect pelo Chrome do Mac (CDP):** a cada nova sessão de depuração remota, o Chrome mostra o pedido "Allow remote debugging". Alguém precisa clicar em "Allow" na tela do Mac. Só uma conexão por vez: feche a anterior antes de abrir outra.
 - **Teste nativo antes do upload:** rode o emulador Android com `-gpu host` (pode ser headless, `-no-window`). Com `swiftshader`, o emulador trava a página por segundos e gera capturas quebradas que não vêm do app.
-- **Conferência do AAB:** `jarsigner -verify` deve dar "jar verified.", e nenhum arquivo do AAB deve conter `hemocione-id-dev`, `devHemocioneId` ou `.d.hemocione`. Exceção conhecida: a lista de origens fixa do `@hemocione/sdk` 0.4.0 (`chat.d.hemocione.com.br` e `id.d.hemocione.com.br`).
+- **Conferência do AAB:** `jarsigner -verify` deve dar "jar verified.", e nenhum arquivo do AAB deve conter identificador de ambiente de desenvolvimento, nome de desenvolvedor nem caminho pessoal (a lista exata fica na verificação interna, fora do repositório).
 
 ## Pendentes
 
