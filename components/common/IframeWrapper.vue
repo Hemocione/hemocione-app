@@ -3,6 +3,7 @@
     <iframe
       v-show="iframedLoaded"
       :src="iframeSrc"
+      :name="frameName"
       frameborder="0"
       allowfullscreen
       :allow="allow"
@@ -29,6 +30,21 @@ const props = defineProps<{
 }>();
 
 const allow = iframeAllow({ audioSession: props.audioSession });
+
+function createFrameName() {
+  const bytes = new Uint8Array(8);
+  if (typeof crypto !== "undefined" && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let index = 0; index < bytes.length; index++) {
+      bytes[index] = Math.floor(Math.random() * 256);
+    }
+  }
+  const suffix = Array.from(bytes, (value) => value.toString(16).padStart(2, "0")).join("");
+  return `hemocione-frame-${suffix}`;
+}
+
+const frameName = createFrameName();
 
 const iframedLoaded = ref(false);
 const setLoaded = () => {
