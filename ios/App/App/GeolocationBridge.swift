@@ -127,7 +127,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 guard let self = self else { return }
                 guard active else {
                     NSLog("[hemocione-geo] frame not active at request, dropped doc=%@ id=%d", Self.shortDoc(doc), id)
-                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
+                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 2, message: "Frame not active")
                     return
                 }
                 NSLog("[hemocione-geo] request accepted action=%@ doc=%@ id=%d", action, Self.shortDoc(doc), id)
@@ -148,7 +148,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 guard let self = self else { return }
                 guard active else {
                     NSLog("[hemocione-geo] frame not active at request, dropped doc=%@ id=%d", Self.shortDoc(doc), id)
-                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
+                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 2, message: "Frame not active")
                     return
                 }
                 NSLog("[hemocione-geo] request accepted action=%@ doc=%@ id=%d", action, Self.shortDoc(doc), id)
@@ -220,10 +220,10 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             let droppedWatches = self.watches.filter { watchSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
             self.watches.removeAll { watchSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
             for request in droppedCurrent {
-                self.reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: 1, message: "Frame not active")
+                self.reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: 2, message: "Frame not active")
             }
             for watch in droppedWatches {
-                self.reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 1, message: "Frame not active")
+                self.reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 2, message: "Frame not active")
             }
             if self.pendingCurrent.isEmpty && self.isRequestingLocation && self.watches.isEmpty {
                 // stopUpdatingLocation also cancels a one-shot requestLocation.

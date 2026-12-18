@@ -219,6 +219,24 @@ test("permission denial changes PermissionStatus to denied", async () => {
   assert.deepEqual(changes, ["handler", "listener"]);
 });
 
+test("a frame-not-active drop (code 2) keeps PermissionStatus granted", async () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const pending = env.navigator.permissions.query({ name: "geolocation" });
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: { state: "granted" } }) }));
+  const status = await pending;
+  const changes = [];
+  status.onchange = () => changes.push("handler");
+  let error;
+  env.navigator.geolocation.watchPosition(() => {}, (value) => { error = value; });
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "reject", id: requests[1].id, payload: { code: 2, message: "Frame not active" } }) }));
+  assert.equal(error.code, 2);
+  assert.equal(status.state, "granted");
+  assert.deepEqual(changes, []);
+});
+
 test("permission query delegates unsupported names to the original implementation", async () => {
   const env = environment();
   runPage(env);
