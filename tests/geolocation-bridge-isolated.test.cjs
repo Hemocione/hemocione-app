@@ -37,7 +37,12 @@ test("stale deliver posts staleDelivery and does not dispatch response", () => {
   env.document.addEventListener("hemocione-geo-response", () => delivered = true);
   env.isolatedWindow.__hemocioneGeolocationDeliver("f".repeat(32), "{}");
   assert.equal(delivered, false);
-  assert.equal(env.messages[0].action, "staleDelivery");
+  assert.deepEqual(JSON.parse(JSON.stringify(env.messages[0])), {
+    action: "staleDelivery",
+    doc: env.messages[0].doc,
+    staleDoc: "f".repeat(32),
+    frame: "hemocione-frame-0123456789abcdef",
+  });
 });
 
 test("matching deliver dispatches the JSON response event", () => {
@@ -60,4 +65,12 @@ test("ignores invalid request JSON and invalid request fields", () => {
     env.document.dispatchEvent(new FakeEvent("hemocione-geo-request", { detail }));
   }
   assert.equal(env.messages.length, 0);
+});
+
+test("omits staleDoc when the received document id is invalid", () => {
+  const env = create();
+  vm.runInContext(source, env.isolated);
+  env.isolatedWindow.__hemocioneGeolocationDeliver("invalid-doc", "{}");
+  assert.equal(env.messages[0].action, "staleDelivery");
+  assert.equal(Object.hasOwn(env.messages[0], "staleDoc"), false);
 });

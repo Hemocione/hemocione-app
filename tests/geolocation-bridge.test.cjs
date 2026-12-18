@@ -93,3 +93,172 @@ test("pagehide dispatches clearAll through the event transport", () => {
   env.listeners.pagehide();
   assert.deepEqual(request, { action: "clearAll" });
 });
+
+
+test("does not install on disallowed, lookalike, non-HTTPS, or top-level pages", () => {
+  for (const options of [
+    { origin: "https://example.com" },
+    { origin: "https://evilondedoar.hemocione.com.br" },
+    { origin: "https://ondedoar.hemocione.com.br.evil.test" },
+    { origin: "http://ondedoar.hemocione.com.br" },
+    { origin: "https://ondedoar.hemocione.com.br:444" },
+    { iframe: false },
+  ]) {
+    const env = environment(options);
+    const geolocation = env.navigator.geolocation;
+    runPage(env);
+    assert.equal(env.navigator.geolocation, geolocation);
+    assert.equal(env.window.__hemocioneGeolocationBridgeInstalled, undefined);
+  }
+});
+
+test("repeated page script injection does not replace the installed geolocation API", () => {
+  const env = environment();
+  runPage(env);
+  const installed = env.navigator.geolocation;
+  runPage(env);
+  assert.equal(env.navigator.geolocation, installed);
+});
+
+test("getCurrentPosition resolves once and ignores a late response after timeout", () => {
+  const env = environment();
+  runPage(env);
+  const messages = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => messages.push(detail(event)));
+  let success;
+  let failure;
+  env.navigator.geolocation.getCurrentPosition((value) => success = value, (error) => failure = error, { timeout: 20 });
+  const request = messages[0];
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "acquiring", id: request.id }) }));
+  env.advance(20);
+  const late = { coords: { latitude: 9 } };
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: request.id, payload: late }) }));
+  assert.equal(success, undefined);
+  assert.equal(failure.code, 3);
+  assert.equal(messages[1].action, "cancel");
+});
+
+test("reject exposes error code and standard geolocation constants", () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  for (const code of [1, 2, 3]) {
+    let failure;
+    env.navigator.geolocation.getCurrentPosition(null, (error) => failure = error);
+    env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "reject", id: requests.at(-1).id, payload: { code, message: `error ${code}` } }) }));
+    assert.equal(failure.code, code);
+    assert.equal(failure.message, `error ${code}`);
+    assert.equal(failure.PERMISSION_DENIED, 1);
+    assert.equal(failure.POSITION_UNAVAILABLE, 2);
+    assert.equal(failure.TIMEOUT, 3);
+  }
+});
+
+test("watchPosition receives repeated resolves and clearWatch stops later callbacks", () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const positions = [];
+  const id = env.navigator.geolocation.watchPosition((position) => positions.push(position));
+  for (const value of [1, 2]) env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id, payload: { value } }) }));
+  env.navigator.geolocation.clearWatch(id);
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id, payload: { value: 3 } }) }));
+  assert.deepEqual(positions.map((position) => position.value), [1, 2]);
+  assert.deepEqual(requests.at(-1), { action: "clearWatch", id });
+});
+
+test("geolocation permission query resolves a PermissionStatus", async () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const pending = env.navigator.permissions.query({ name: "geolocation" });
+  assert.equal(requests[0].action, "permissionState");
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: { state: "prompt" } }) }));
+  const status = await pending;
+  assert.equal(status.name, "geolocation");
+  assert.equal(status.state, "prompt");
+  assert.equal(status.onchange, null);
+  assert.equal(typeof status.addEventListener, "function");
+  assert.equal(typeof status.removeEventListener, "function");
+});
+
+test("successful position changes PermissionStatus to granted", async () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const pending = env.navigator.permissions.query({ name: "geolocation" });
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: { state: "prompt" } }) }));
+  const status = await pending;
+  const changes = [];
+  status.onchange = (event) => changes.push(`handler:${event.type}`);
+  status.addEventListener("change", (event) => changes.push(`listener:${event.type}`));
+  env.navigator.geolocation.getCurrentPosition(() => {});
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[1].id, payload: {} }) }));
+  assert.equal(status.state, "granted");
+  assert.deepEqual(changes, ["handler:change", "listener:change"]);
+});
+
+test("permission denial changes PermissionStatus to denied", async () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const pending = env.navigator.permissions.query({ name: "geolocation" });
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: { state: "prompt" } }) }));
+  const status = await pending;
+  const changes = [];
+  status.onchange = () => changes.push("handler");
+  status.addEventListener("change", () => changes.push("listener"));
+  env.navigator.geolocation.getCurrentPosition(null, () => {});
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "reject", id: requests[1].id, payload: { code: 1 } }) }));
+  assert.equal(status.state, "denied");
+  assert.deepEqual(changes, ["handler", "listener"]);
+});
+
+test("permission query delegates unsupported names to the original implementation", async () => {
+  const env = environment();
+  runPage(env);
+  const result = await env.navigator.permissions.query({ name: "notifications" });
+  assert.deepEqual(result, { original: true });
+});
+
+test("a delayed permission prompt does not consume the timeout before acquiring", () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  let success;
+  let failure;
+  env.navigator.geolocation.getCurrentPosition((value) => success = value, (error) => failure = error, { timeout: 10000 });
+  env.advance(15000);
+  assert.equal(failure, undefined);
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "acquiring", id: requests[0].id }) }));
+  env.advance(9999);
+  assert.equal(failure, undefined);
+  const position = { coords: { latitude: 3 } };
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: position }) }));
+  assert.deepEqual(JSON.parse(JSON.stringify(success)), position);
+});
+
+
+test("removeEventListener stops PermissionStatus change notifications", async () => {
+  const env = environment();
+  runPage(env);
+  const requests = [];
+  env.document.addEventListener("hemocione-geo-request", (event) => requests.push(detail(event)));
+  const pending = env.navigator.permissions.query({ name: "geolocation" });
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[0].id, payload: { state: "prompt" } }) }));
+  const status = await pending;
+  let calls = 0;
+  const listener = () => calls++;
+  status.addEventListener("change", listener);
+  status.removeEventListener("change", listener);
+  env.navigator.geolocation.getCurrentPosition(() => {});
+  env.document.dispatchEvent(new FakeEvent("hemocione-geo-response", { detail: JSON.stringify({ type: "resolve", id: requests[1].id, payload: {} }) }));
+  assert.equal(status.state, "granted");
+  assert.equal(calls, 0);
+});

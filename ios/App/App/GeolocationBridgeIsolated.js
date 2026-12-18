@@ -30,7 +30,9 @@
 
   window.__hemocioneGeolocationDeliver = function (messageDoc, messageJSON) {
     if (messageDoc !== doc) {
-      handler.postMessage({ action: "staleDelivery", doc: doc, frame: frame });
+      var staleMessage = { action: "staleDelivery", doc: doc, frame: frame };
+      if (typeof messageDoc === "string" && /^[0-9a-f]{32}$/.test(messageDoc)) staleMessage.staleDoc = messageDoc;
+      handler.postMessage(staleMessage);
       return;
     }
     if (typeof messageJSON !== "string") return;
