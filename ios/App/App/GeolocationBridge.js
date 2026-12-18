@@ -20,6 +20,17 @@
   }
 
   window.__hemocioneGeolocationBridgeInstalled = true;
+  var docBytes = new Uint8Array(16);
+  if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+    window.crypto.getRandomValues(docBytes);
+  } else {
+    for (var byteIndex = 0; byteIndex < docBytes.length; byteIndex++) {
+      docBytes[byteIndex] = Math.floor(Math.random() * 256);
+    }
+  }
+  var doc = Array.prototype.map.call(docBytes, function (value) {
+    return value.toString(16).padStart(2, "0");
+  }).join("");
   var nextId = 1;
   var requests = Object.create(null);
   var permissionStatuses = [];
@@ -77,7 +88,7 @@
         permissionReject: reject,
         timer: null,
       };
-      post({ action: "permissionState", id: id });
+      post({ action: "permissionState", doc: doc, id: id });
     });
   };
   if (!originalPermissions) {
@@ -128,14 +139,9 @@
     };
     requests[id] = request;
     if (action === "getCurrentPosition" && timeout !== null && timeout >= 0) {
-      request.timer = setTimeout(function () {
-        var expired = removeRequest(id);
-        if (expired && typeof expired.failure === "function") {
-          expired.failure(makeError({ code: 3, message: "Timeout expired" }));
-        }
-      }, timeout);
+      request.timeout = timeout;
     }
-    post({ action: action, id: id, options: options });
+    post({ action: action, doc: doc, id: id, options: options });
     return id;
   }
 
@@ -153,12 +159,25 @@
     },
     clearWatch: function (id) {
       removeRequest(id);
-      post({ action: "clearWatch", id: id });
+      post({ action: "clearWatch", doc: doc, id: id });
     },
   };
 
   window.__hemocioneGeolocation = {
-    resolve: function (id, position) {
+    acquiring: function (messageDoc, id) {
+      if (messageDoc !== doc) return;
+      var request = requests[id];
+      if (!request || request.action !== "getCurrentPosition" || request.timeout === undefined || request.timer !== null) return;
+      request.timer = setTimeout(function () {
+        var expired = removeRequest(id);
+        if (expired) {
+          post({ action: "cancel", doc: doc, id: id });
+          if (typeof expired.failure === "function") expired.failure(makeError({ code: 3, message: "Timeout expired" }));
+        }
+      }, request.timeout);
+    },
+    resolve: function (messageDoc, id, position) {
+      if (messageDoc !== doc) return;
       var request = requests[id];
       if (!request) return;
       if (request.action === "permissionState") {
@@ -170,7 +189,8 @@
       updatePermissionState("granted");
       if (typeof request.success === "function") request.success(position);
     },
-    reject: function (id, payload) {
+    reject: function (messageDoc, id, payload) {
+      if (messageDoc !== doc) return;
       var request = requests[id];
       if (!request) return;
       if (request.action === "permissionState") {
@@ -191,6 +211,6 @@
 
   window.addEventListener("pagehide", function () {
     Object.keys(requests).forEach(removeRequest);
-    post({ action: "clearAll" });
+    post({ action: "clearAll", doc: doc });
   });
 })();
