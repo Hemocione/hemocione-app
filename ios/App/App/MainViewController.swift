@@ -7,8 +7,12 @@ class MainViewController: CAPBridgeViewController {
 
     private let geolocationBridge = GeolocationBridge()
 
-    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
-        let configuration = super.webViewConfiguration(for: instanceConfiguration)
+    override open func capacitorDidLoad() {
+        super.capacitorDidLoad()
+
+        guard let contentController = webView?.configuration.userContentController else {
+            return
+        }
 
         if let scriptURL = Bundle.main.url(forResource: "GeolocationBridge", withExtension: "js"),
            let source = try? String(contentsOf: scriptURL, encoding: .utf8) {
@@ -17,15 +21,14 @@ class MainViewController: CAPBridgeViewController {
                 injectionTime: .atDocumentStart,
                 forMainFrameOnly: false
             )
-            configuration.userContentController.addUserScript(userScript)
+            contentController.addUserScript(userScript)
         }
 
-        configuration.userContentController.add(
+        contentController.removeScriptMessageHandler(forName: "hemocioneGeolocation")
+        contentController.add(
             WeakScriptMessageHandler(target: geolocationBridge),
             name: "hemocioneGeolocation"
         )
-
-        return configuration
     }
 }
 
