@@ -15,18 +15,26 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         let maximumAge: TimeInterval?
     }
 
+    private struct RequestKey: Hashable {
+        let doc: String
+        let id: Int
+    }
+
     private struct CurrentRequest {
+        let doc: String
         let id: Int
         let frameInfo: WKFrameInfo
-        let frameKey: String
+        let origin: String
         let enableHighAccuracy: Bool
         let maximumAge: TimeInterval?
+        var acquisitionStarted: Bool
     }
 
     private struct WatchRequest {
+        let doc: String
         let id: Int
         let frameInfo: WKFrameInfo
-        let frameKey: String
+        let origin: String
         let enableHighAccuracy: Bool
     }
 
@@ -35,6 +43,8 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     private var pendingCurrent: [CurrentRequest] = []
     private var watches: [WatchRequest] = []
+    private var inFlightCurrent: Set<RequestKey> = []
+    private var cancelledCurrent: Set<RequestKey> = []
     private var lastLocation: CLLocation?
     private var isRequestingLocation = false
 
@@ -55,6 +65,8 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         guard message.name == "hemocioneGeolocation" else { return }
         guard let body = message.body as? [String: Any],
               let action = body["action"] as? String else { return }
+        guard let doc = body["doc"] as? String,
+              isValidDocumentID(doc) else { return }
 
         let webView = message.webView
         self.webView = webView
@@ -69,31 +81,63 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         }
 
         let frameInfo = message.frameInfo
-        let frameKey = frameKey(for: frameInfo)
-        guard isAllowedFrame(frameInfo, webView: webView) else {
+        guard let origin = allowedOrigin(for: frameInfo, webView: webView) else {
             if let id = id {
-                reject(id: id, frameInfo: frameInfo, code: 1, message: "Origin not allowed")
+                reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Origin not allowed")
             }
             return
         }
 
         switch action {
         case "clearAll":
-            clearAll(frameKey: frameKey)
+            clearAll(doc: doc)
         case "clearWatch":
             guard let id = id else { return }
-            clearWatch(id: id, frameKey: frameKey)
+            clearWatch(doc: doc, id: id)
+        case "cancel":
+            guard let id = id else { return }
+            cancelPending(doc: doc, id: id)
         case "getCurrentPosition":
             guard let id = id else { return }
             let options = parseOptions(body["options"])
-            handleGetCurrentPosition(id: id, frameInfo: frameInfo, frameKey: frameKey, options: options)
+            let request = CurrentRequest(
+                doc: doc,
+                id: id,
+                frameInfo: frameInfo,
+                origin: origin,
+                enableHighAccuracy: options.enableHighAccuracy,
+                maximumAge: options.maximumAge,
+                acquisitionStarted: false
+            )
+            verifyActiveFrame(origin: origin) { [weak self] active in
+                guard let self = self else { return }
+                guard active else {
+                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
+                    return
+                }
+                self.handleGetCurrentPosition(request)
+            }
         case "watchPosition":
             guard let id = id else { return }
             let options = parseOptions(body["options"])
-            handleWatchPosition(id: id, frameInfo: frameInfo, frameKey: frameKey, options: options)
+            let request = WatchRequest(
+                doc: doc,
+                id: id,
+                frameInfo: frameInfo,
+                origin: origin,
+                enableHighAccuracy: options.enableHighAccuracy
+            )
+            verifyActiveFrame(origin: origin) { [weak self] active in
+                guard let self = self else { return }
+                guard active else {
+                    self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
+                    return
+                }
+                self.handleWatchPosition(request)
+            }
         case "permissionState":
             guard let id = id else { return }
-            handlePermissionState(id: id, frameInfo: frameInfo)
+            handlePermissionState(doc: doc, id: id, frameInfo: frameInfo)
         default:
             return
         }
@@ -101,31 +145,39 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     // MARK: - Access control
 
-    private func isAllowedFrame(_ frameInfo: WKFrameInfo, webView: WKWebView?) -> Bool {
-        guard frameInfo.isMainFrame == false else { return false }
+    private func isValidDocumentID(_ doc: String) -> Bool {
+        let bytes = Array(doc.utf8)
+        guard bytes.count == 32 else { return false }
+        for byte in bytes {
+            let isDigit = byte >= 48 && byte <= 57
+            let isLowerHex = byte >= 97 && byte <= 102
+            let isUpperHex = byte >= 65 && byte <= 70
+            if !isDigit && !isLowerHex && !isUpperHex {
+                return false
+            }
+        }
+        return true
+    }
+
+    private func allowedOrigin(for frameInfo: WKFrameInfo, webView: WKWebView?) -> String? {
+        guard frameInfo.isMainFrame == false else { return nil }
 
         let origin = frameInfo.securityOrigin
-        guard origin.protocol.lowercased() == "https" else { return false }
-        guard origin.port == 0 || origin.port == 443 else { return false }
+        guard origin.protocol.lowercased() == "https" else { return nil }
+        guard origin.port == 0 || origin.port == 443 else { return nil }
 
         let originString = "https://\(origin.host.lowercased())"
-        guard Self.allowedFrameOrigins.contains(originString) else { return false }
+        guard Self.allowedFrameOrigins.contains(originString) else { return nil }
 
         guard let pageURL = webView?.url,
               let pageScheme = pageURL.scheme?.lowercased(),
               let pageHost = pageURL.host?.lowercased(),
               pageScheme == "capacitor",
               pageHost == "localhost" else {
-            return false
+            return nil
         }
 
-        return true
-    }
-
-    private func frameKey(for frameInfo: WKFrameInfo) -> String {
-        let origin = frameInfo.securityOrigin
-        let frameURL = frameInfo.request.url?.absoluteString ?? ""
-        return "\(origin.protocol)://\(origin.host):\(origin.port)|\(frameInfo.isMainFrame ? "main" : "sub")|\(frameURL)"
+        return originString
     }
 
     private func parseOptions(_ raw: Any?) -> Options {
@@ -133,60 +185,59 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             return Options(enableHighAccuracy: false, maximumAge: nil)
         }
         let highAccuracy = (dict["enableHighAccuracy"] as? NSNumber)?.boolValue ?? false
-        let maximumAge = (dict["maximumAge"] as? NSNumber)?.doubleValue
+        let maximumAgeMs = (dict["maximumAge"] as? NSNumber)?.doubleValue
+        let maximumAge: TimeInterval?
+        if let maximumAgeMs = maximumAgeMs, maximumAgeMs.isFinite, maximumAgeMs > 0 {
+            maximumAge = maximumAgeMs / 1000
+        } else {
+            maximumAge = nil
+        }
         return Options(enableHighAccuracy: highAccuracy, maximumAge: maximumAge)
     }
 
     // MARK: - Request handling
 
-    private func handleGetCurrentPosition(id: Int, frameInfo: WKFrameInfo, frameKey: String, options: Options) {
-        let request = CurrentRequest(
-            id: id,
-            frameInfo: frameInfo,
-            frameKey: frameKey,
-            enableHighAccuracy: options.enableHighAccuracy,
-            maximumAge: options.maximumAge
-        )
+    private func handleGetCurrentPosition(_ request: CurrentRequest) {
+        let doc = request.doc
+        let id = request.id
+        let frameInfo = request.frameInfo
 
         switch locationManager.authorizationStatus {
         case .notDetermined:
             pendingCurrent.append(request)
             locationManager.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            reject(id: id, frameInfo: frameInfo, code: 1, message: "User denied Geolocation")
+            reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "User denied Geolocation")
         case .authorizedWhenInUse, .authorizedAlways:
             pendingCurrent.append(request)
             scheduleCurrentRequests()
         @unknown default:
-            reject(id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
+            reject(doc: doc, id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
         }
     }
 
-    private func handleWatchPosition(id: Int, frameInfo: WKFrameInfo, frameKey: String, options: Options) {
-        watches.removeAll { $0.id == id && $0.frameKey == frameKey }
-        let request = WatchRequest(
-            id: id,
-            frameInfo: frameInfo,
-            frameKey: frameKey,
-            enableHighAccuracy: options.enableHighAccuracy
-        )
+    private func handleWatchPosition(_ request: WatchRequest) {
+        watches.removeAll { $0.doc == request.doc && $0.id == request.id }
+        let doc = request.doc
+        let id = request.id
+        let frameInfo = request.frameInfo
 
         switch locationManager.authorizationStatus {
         case .notDetermined:
             watches.append(request)
             locationManager.requestWhenInUseAuthorization()
         case .denied, .restricted:
-            reject(id: id, frameInfo: frameInfo, code: 1, message: "User denied Geolocation")
+            reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "User denied Geolocation")
         case .authorizedWhenInUse, .authorizedAlways:
             watches.append(request)
             updateAccuracy()
             locationManager.startUpdatingLocation()
         @unknown default:
-            reject(id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
+            reject(doc: doc, id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
         }
     }
 
-    private func handlePermissionState(id: Int, frameInfo: WKFrameInfo) {
+    private func handlePermissionState(doc: String, id: Int, frameInfo: WKFrameInfo) {
         let state: String
         switch locationManager.authorizationStatus {
         case .notDetermined:
@@ -199,20 +250,39 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             state = "prompt"
         }
         let payload: [String: Any] = ["state": state]
-        guard let json = jsonString(for: payload) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(id), \(json))"
+        guard let json = jsonString(for: payload),
+              let docJSON = jsonFragment(doc) else { return }
+        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(id), \(json))"
         evaluate(js, in: frameInfo)
     }
 
-    private func clearWatch(id: Int, frameKey: String) {
-        watches.removeAll { $0.id == id && $0.frameKey == frameKey }
+    private func clearWatch(doc: String, id: Int) {
+        watches.removeAll { $0.doc == doc && $0.id == id }
         updateLocationUpdates()
     }
 
-    private func clearAll(frameKey: String) {
-        pendingCurrent.removeAll { $0.frameKey == frameKey }
-        watches.removeAll { $0.frameKey == frameKey }
+    private func clearAll(doc: String) {
+        for request in pendingCurrent where request.doc == doc {
+            cancelledCurrent.insert(RequestKey(doc: doc, id: request.id))
+        }
+        for key in inFlightCurrent where key.doc == doc {
+            cancelledCurrent.insert(key)
+        }
+        pendingCurrent.removeAll { $0.doc == doc }
+        watches.removeAll { $0.doc == doc }
+        inFlightCurrent = inFlightCurrent.filter { $0.doc != doc }
         updateLocationUpdates()
+    }
+
+    private func cancelPending(doc: String, id: Int) {
+        let key = RequestKey(doc: doc, id: id)
+        let wasTracked = pendingCurrent.contains { $0.doc == doc && $0.id == id }
+            || inFlightCurrent.contains(key)
+        pendingCurrent.removeAll { $0.doc == doc && $0.id == id }
+        if wasTracked {
+            cancelledCurrent.insert(key)
+        }
+        updateAccuracy()
     }
 
     private func scheduleCurrentRequests() {
@@ -223,9 +293,8 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             var remaining: [CurrentRequest] = []
             for request in pendingCurrent {
                 if let maximumAge = request.maximumAge,
-                   maximumAge >= 0,
                    now.timeIntervalSince(location.timestamp) <= maximumAge {
-                    resolve(request: request, location: location)
+                    deliverCurrent(request, location: location)
                 } else {
                     remaining.append(request)
                 }
@@ -235,6 +304,11 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
         guard !pendingCurrent.isEmpty else { return }
         updateAccuracy()
+        for index in pendingCurrent.indices where !pendingCurrent[index].acquisitionStarted {
+            pendingCurrent[index].acquisitionStarted = true
+            let request = pendingCurrent[index]
+            acquiring(doc: request.doc, id: request.id, frameInfo: request.frameInfo)
+        }
         if !isRequestingLocation {
             isRequestingLocation = true
             locationManager.requestLocation()
@@ -256,6 +330,90 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         locationManager.desiredAccuracy = highAccuracy ? kCLLocationAccuracyBest : kCLLocationAccuracyHundredMeters
     }
 
+    // MARK: - Active frame check
+
+    private func verifyActiveFrame(origin: String, completion: @escaping (Bool) -> Void) {
+        let done: (Bool) -> Void = { active in
+            if Thread.isMainThread {
+                completion(active)
+            } else {
+                DispatchQueue.main.async {
+                    completion(active)
+                }
+            }
+        }
+
+        guard let originJSON = jsonFragment(origin) else {
+            done(false)
+            return
+        }
+
+        let js = """
+        (function() {
+            var origin = \(originJSON);
+            try {
+                var iframes = document.querySelectorAll('iframe');
+                for (var i = 0; i < iframes.length; i++) {
+                    var iframe = iframes[i];
+                    var frameOrigin = null;
+                    try {
+                        frameOrigin = new URL(iframe.src, location.href).origin;
+                    } catch (e) {
+                        continue;
+                    }
+                    if (frameOrigin !== origin) {
+                        continue;
+                    }
+                    var allow = iframe.getAttribute('allow') || '';
+                    var tokens = allow.split(/[\\s;]+/);
+                    if (tokens.indexOf('geolocation') === -1) {
+                        continue;
+                    }
+                    if (iframe.getClientRects().length === 0) {
+                        continue;
+                    }
+                    if (getComputedStyle(iframe).visibility === 'hidden') {
+                        continue;
+                    }
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                return false;
+            }
+        })()
+        """
+
+        let run = { [weak self] in
+            guard let self = self, let webView = self.webView else {
+                done(false)
+                return
+            }
+            webView.evaluateJavaScript(js, in: nil, in: .page) { result in
+                switch result {
+                case .success(let value):
+                    let active: Bool
+                    if let number = value as? NSNumber {
+                        active = number.boolValue
+                    } else if let boolValue = value as? Bool {
+                        active = boolValue
+                    } else {
+                        active = false
+                    }
+                    done(active)
+                case .failure:
+                    done(false)
+                }
+            }
+        }
+
+        if Thread.isMainThread {
+            run()
+        } else {
+            DispatchQueue.main.async(execute: run)
+        }
+    }
+
     // MARK: - CLLocationManagerDelegate
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
@@ -272,12 +430,12 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             let pending = pendingCurrent
             pendingCurrent.removeAll()
             for request in pending {
-                reject(id: request.id, frameInfo: request.frameInfo, code: 1, message: "User denied Geolocation")
+                reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: 1, message: "User denied Geolocation")
             }
             let pendingWatches = watches
             watches.removeAll()
             for watch in pendingWatches {
-                reject(id: watch.id, frameInfo: watch.frameInfo, code: 1, message: "User denied Geolocation")
+                reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 1, message: "User denied Geolocation")
             }
             manager.stopUpdatingLocation()
         case .notDetermined:
@@ -295,12 +453,12 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         pendingCurrent.removeAll()
         isRequestingLocation = false
         for request in pending {
-            resolve(request: request, location: location)
+            deliverCurrent(request, location: location)
         }
 
         let activeWatches = watches
         for watch in activeWatches {
-            resolveWatch(watch, location: location)
+            deliverWatch(watch, location: location)
         }
     }
 
@@ -325,13 +483,13 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         pendingCurrent.removeAll()
         isRequestingLocation = false
         for request in pending {
-            reject(id: request.id, frameInfo: request.frameInfo, code: code, message: message)
+            reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: code, message: message)
         }
 
         let failedWatches = watches
         watches.removeAll()
         for watch in failedWatches {
-            reject(id: watch.id, frameInfo: watch.frameInfo, code: code, message: message)
+            reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: code, message: message)
         }
 
         manager.stopUpdatingLocation()
@@ -340,29 +498,65 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     // MARK: - Responses
 
+    private func deliverCurrent(_ request: CurrentRequest, location: CLLocation) {
+        let key = RequestKey(doc: request.doc, id: request.id)
+        inFlightCurrent.insert(key)
+        verifyActiveFrame(origin: request.origin) { [weak self] active in
+            guard let self = self else { return }
+            self.inFlightCurrent.remove(key)
+            let wasCancelled = self.cancelledCurrent.remove(key) != nil
+            guard active, !wasCancelled else { return }
+            self.resolve(request: request, location: location)
+        }
+    }
+
+    private func deliverWatch(_ watch: WatchRequest, location: CLLocation) {
+        verifyActiveFrame(origin: watch.origin) { [weak self] active in
+            guard let self = self else { return }
+            guard self.watches.contains(where: { $0.doc == watch.doc && $0.id == watch.id }) else {
+                return
+            }
+            guard active else {
+                self.watches.removeAll { $0.doc == watch.doc && $0.id == watch.id }
+                self.updateLocationUpdates()
+                return
+            }
+            self.resolveWatch(watch, location: location)
+        }
+    }
+
     private func resolve(request: CurrentRequest, location: CLLocation) {
-        guard let payload = positionPayload(location) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(request.id), \(payload))"
+        guard let payload = positionPayload(location),
+              let docJSON = jsonFragment(request.doc) else { return }
+        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(request.id), \(payload))"
         evaluate(js, in: request.frameInfo)
     }
 
     private func resolveWatch(_ watch: WatchRequest, location: CLLocation) {
-        guard let payload = positionPayload(location) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(watch.id), \(payload))"
+        guard let payload = positionPayload(location),
+              let docJSON = jsonFragment(watch.doc) else { return }
+        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(watch.id), \(payload))"
         evaluate(js, in: watch.frameInfo) { [weak self] in
             guard let self = self else { return }
-            self.watches.removeAll { $0.id == watch.id && $0.frameKey == watch.frameKey }
+            self.watches.removeAll { $0.doc == watch.doc && $0.id == watch.id }
             self.updateLocationUpdates()
         }
     }
 
-    private func reject(id: Int, frameInfo: WKFrameInfo, code: Int, message: String) {
+    private func reject(doc: String, id: Int, frameInfo: WKFrameInfo, code: Int, message: String) {
         let payload: [String: Any] = [
             "code": code,
             "message": message
         ]
-        guard let json = jsonString(for: payload) else { return }
-        let js = "window.__hemocioneGeolocation.reject(\(id), \(json))"
+        guard let json = jsonString(for: payload),
+              let docJSON = jsonFragment(doc) else { return }
+        let js = "window.__hemocioneGeolocation.reject(\(docJSON), \(id), \(json))"
+        evaluate(js, in: frameInfo)
+    }
+
+    private func acquiring(doc: String, id: Int, frameInfo: WKFrameInfo) {
+        guard let docJSON = jsonFragment(doc) else { return }
+        let js = "window.__hemocioneGeolocation.acquiring(\(docJSON), \(id))"
         evaluate(js, in: frameInfo)
     }
 
@@ -393,6 +587,14 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     private func jsonString(for object: [String: Any]) -> String? {
         guard JSONSerialization.isValidJSONObject(object),
               let data = try? JSONSerialization.data(withJSONObject: object, options: []),
+              let string = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        return string
+    }
+
+    private func jsonFragment(_ value: Any) -> String? {
+        guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.fragmentsAllowed]),
               let string = String(data: data, encoding: .utf8) else {
             return nil
         }
