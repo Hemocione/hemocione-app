@@ -69,6 +69,10 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         guard message.name == "hemocioneGeolocation" else { return }
         guard let body = message.body as? [String: Any],
               let action = body["action"] as? String else { return }
+        if action == "framesChanged" {
+            handleFramesChanged(message)
+            return
+        }
         guard let doc = body["doc"] as? String,
               isValidDocumentID(doc) else { return }
         guard let frame = body["frame"] as? String,
@@ -155,6 +159,78 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             handlePermissionState(doc: doc, id: id, frameInfo: frameInfo)
         default:
             return
+        }
+    }
+
+    // MARK: - Route changes
+
+    private func handleFramesChanged(_ message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame,
+              let webView = message.webView,
+              let pageURL = webView.url,
+              pageURL.scheme?.lowercased() == "capacitor",
+              pageURL.host?.lowercased() == "localhost" else {
+            return
+        }
+        self.webView = webView
+        revalidateAll { current, watches in
+            NSLog("[hemocione-geo] framesChanged dropped current=%d watches=%d", current, watches)
+        }
+    }
+
+    /// Checks every pending request and watch against the active, delegated iframe.
+    /// Drops the ones whose iframe left the active route. Calls completion with the counts.
+    private func revalidateAll(completion: @escaping (Int, Int) -> Void) {
+        let currentSnapshot = pendingCurrent
+        let watchSnapshot = watches
+        guard !currentSnapshot.isEmpty || !watchSnapshot.isEmpty else {
+            completion(0, 0)
+            return
+        }
+
+        let group = DispatchGroup()
+        var inactiveCurrent: [RequestKey] = []
+        var inactiveWatches: [RequestKey] = []
+
+        for request in currentSnapshot {
+            group.enter()
+            verifyActiveFrame(origin: request.origin, frame: request.frame) { active in
+                if !active {
+                    inactiveCurrent.append(RequestKey(doc: request.doc, id: request.id))
+                }
+                group.leave()
+            }
+        }
+        for watch in watchSnapshot {
+            group.enter()
+            verifyActiveFrame(origin: watch.origin, frame: watch.frame) { active in
+                if !active {
+                    inactiveWatches.append(RequestKey(doc: watch.doc, id: watch.id))
+                }
+                group.leave()
+            }
+        }
+
+        group.notify(queue: .main) { [weak self] in
+            guard let self = self else { return }
+            let currentSet = Set(inactiveCurrent)
+            let watchSet = Set(inactiveWatches)
+            let droppedCurrent = self.pendingCurrent.filter { currentSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
+            self.pendingCurrent.removeAll { currentSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
+            let droppedWatches = self.watches.filter { watchSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
+            self.watches.removeAll { watchSet.contains(RequestKey(doc: $0.doc, id: $0.id)) }
+            for request in droppedCurrent {
+                self.reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: 1, message: "Frame not active")
+            }
+            for watch in droppedWatches {
+                self.reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 1, message: "Frame not active")
+            }
+            if self.pendingCurrent.isEmpty && self.isRequestingLocation && self.watches.isEmpty {
+                // stopUpdatingLocation also cancels a one-shot requestLocation.
+                self.isRequestingLocation = false
+            }
+            self.updateLocationUpdates()
+            completion(droppedCurrent.count, droppedWatches.count)
         }
     }
 
@@ -385,6 +461,15 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     // MARK: - Active frame check
 
+    private static let frameCheckSource: String? = {
+        guard let url = Bundle.main.url(forResource: "GeolocationFrameCheck", withExtension: "js") else {
+            return nil
+        }
+        return try? String(contentsOf: url, encoding: .utf8)
+    }()
+
+    /// Runs GeolocationFrameCheck.js in the main frame, in the isolated world, so the
+    /// page cannot replace the DOM helpers it uses.
     private func verifyActiveFrame(origin: String, frame: String, completion: @escaping (Bool) -> Void) {
         let done: (Bool) -> Void = { active in
             if Thread.isMainThread {
@@ -396,69 +481,32 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             }
         }
 
-        guard let originJSON = jsonFragment(origin),
-              let frameJSON = jsonFragment(frame) else {
+        guard let checkSource = Self.frameCheckSource else {
             done(false)
             return
         }
-
-        let js = """
-        (function() {
-            var origin = \(originJSON);
-            var frame = \(frameJSON);
-            try {
-                var iframes = document.querySelectorAll('iframe');
-                for (var i = 0; i < iframes.length; i++) {
-                    var iframe = iframes[i];
-                    if (iframe.name !== frame) {
-                        continue;
-                    }
-                    var frameOrigin = null;
-                    try {
-                        frameOrigin = new URL(iframe.src, location.href).origin;
-                    } catch (e) {
-                        continue;
-                    }
-                    if (frameOrigin !== origin) {
-                        continue;
-                    }
-                    var allow = iframe.getAttribute('allow') || '';
-                    var tokens = allow.split(/[\\s;]+/);
-                    if (tokens.indexOf('geolocation') === -1) {
-                        continue;
-                    }
-                    if (iframe.getClientRects().length === 0) {
-                        continue;
-                    }
-                    if (getComputedStyle(iframe).visibility === 'hidden') {
-                        continue;
-                    }
-                    return true;
-                }
-                return false;
-            } catch (e) {
-                return false;
-            }
-        })()
-        """
+        let body = checkSource + "\nreturn hemocioneGeolocationFrameActive(document, window, origin, frame);"
 
         let run = { [weak self] in
             guard let self = self, let webView = self.webView else {
                 done(false)
                 return
             }
-            webView.evaluateJavaScript(js, in: nil, in: .page) { result in
+            webView.callAsyncJavaScript(
+                body,
+                arguments: ["origin": origin, "frame": frame],
+                in: nil,
+                in: Self.contentWorld
+            ) { result in
                 switch result {
                 case .success(let value):
-                    let active: Bool
                     if let number = value as? NSNumber {
-                        active = number.boolValue
+                        done(number.boolValue)
                     } else if let boolValue = value as? Bool {
-                        active = boolValue
+                        done(boolValue)
                     } else {
-                        active = false
+                        done(false)
                     }
-                    done(active)
                 case .failure:
                     done(false)
                 }
@@ -477,12 +525,20 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
-            if !pendingCurrent.isEmpty {
-                scheduleCurrentRequests()
-            }
-            if !watches.isEmpty {
-                updateAccuracy()
-                manager.startUpdatingLocation()
+            // The route can change while the system alert is open. Check every
+            // request again before the acquisition starts.
+            revalidateAll { [weak self] current, watches in
+                guard let self = self else { return }
+                if current > 0 || watches > 0 {
+                    NSLog("[hemocione-geo] after consent dropped current=%d watches=%d", current, watches)
+                }
+                if !self.pendingCurrent.isEmpty {
+                    self.scheduleCurrentRequests()
+                }
+                if !self.watches.isEmpty {
+                    self.updateAccuracy()
+                    self.locationManager.startUpdatingLocation()
+                }
             }
         case .denied, .restricted:
             let pending = pendingCurrent

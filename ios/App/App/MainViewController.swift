@@ -36,6 +36,17 @@ class MainViewController: CAPBridgeViewController {
             contentController.addUserScript(userScript)
         }
 
+        if let scriptURL = Bundle.main.url(forResource: "GeolocationFramesObserver", withExtension: "js"),
+           let source = try? String(contentsOf: scriptURL, encoding: .utf8) {
+            let userScript = WKUserScript(
+                source: source,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: true,
+                in: GeolocationBridge.contentWorld
+            )
+            contentController.addUserScript(userScript)
+        }
+
         contentController.removeScriptMessageHandler(
             forName: "hemocioneGeolocation",
             contentWorld: GeolocationBridge.contentWorld
