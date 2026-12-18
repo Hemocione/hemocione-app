@@ -98,7 +98,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         case "staleDelivery":
             guard let staleDoc = body["staleDoc"] as? String,
                   isValidDocumentID(staleDoc) else { return }
-            dropDocument(staleDoc)
+            _ = dropDocument(staleDoc)
             NSLog("[hemocione-geo] stale delivery dropped")
         case "clearWatch":
             guard let id = id else { return }
@@ -707,12 +707,13 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 return
             }
             webView.evaluateJavaScript(js, in: frameInfo, in: Self.contentWorld) { result in
-                if case .failure(let error) = result {
+                switch result {
+                case .failure(let error):
                     NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, error.localizedDescription)
                     DispatchQueue.main.async {
                         onFailure?()
                     }
-                } else {
+                case .success(_):
                     NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
                 }
             }
