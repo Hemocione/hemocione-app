@@ -5,6 +5,8 @@ import CoreLocation
 
 final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManagerDelegate {
 
+    static let contentWorld = WKContentWorld.world(name: "hemocioneGeolocation")
+
     private static let allowedFrameOrigins: Set<String> = [
         "https://ondedoar.hemocione.com.br",
         "https://copa.hemocione.com.br"
@@ -23,6 +25,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     private struct CurrentRequest {
         let doc: String
         let id: Int
+        let frame: String
         let frameInfo: WKFrameInfo
         let origin: String
         let enableHighAccuracy: Bool
@@ -33,6 +36,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     private struct WatchRequest {
         let doc: String
         let id: Int
+        let frame: String
         let frameInfo: WKFrameInfo
         let origin: String
         let enableHighAccuracy: Bool
@@ -67,19 +71,13 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
               let action = body["action"] as? String else { return }
         guard let doc = body["doc"] as? String,
               isValidDocumentID(doc) else { return }
+        guard let frame = body["frame"] as? String,
+              isValidFrameName(frame) else { return }
 
         let webView = message.webView
         self.webView = webView
 
-        let id: Int?
-        if let number = body["id"] as? NSNumber {
-            id = number.intValue
-        } else if let intValue = body["id"] as? Int {
-            id = intValue
-        } else {
-            id = nil
-        }
-
+        let id = parseID(body["id"])
         let frameInfo = message.frameInfo
         guard let origin = allowedOrigin(for: frameInfo, webView: webView) else {
             if let id = id {
@@ -90,7 +88,12 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
         switch action {
         case "clearAll":
-            clearAll(doc: doc)
+            dropDocument(doc)
+        case "staleDelivery":
+            guard let staleDoc = body["staleDoc"] as? String,
+                  isValidDocumentID(staleDoc) else { return }
+            dropDocument(staleDoc)
+            NSLog("[hemocione-geo] stale delivery dropped")
         case "clearWatch":
             guard let id = id else { return }
             clearWatch(doc: doc, id: id)
@@ -103,13 +106,14 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             let request = CurrentRequest(
                 doc: doc,
                 id: id,
+                frame: frame,
                 frameInfo: frameInfo,
                 origin: origin,
                 enableHighAccuracy: options.enableHighAccuracy,
                 maximumAge: options.maximumAge,
                 acquisitionStarted: false
             )
-            verifyActiveFrame(origin: origin) { [weak self] active in
+            verifyActiveFrame(origin: origin, frame: frame) { [weak self] active in
                 guard let self = self else { return }
                 guard active else {
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
@@ -123,11 +127,12 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             let request = WatchRequest(
                 doc: doc,
                 id: id,
+                frame: frame,
                 frameInfo: frameInfo,
                 origin: origin,
                 enableHighAccuracy: options.enableHighAccuracy
             )
-            verifyActiveFrame(origin: origin) { [weak self] active in
+            verifyActiveFrame(origin: origin, frame: frame) { [weak self] active in
                 guard let self = self else { return }
                 guard active else {
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
@@ -143,6 +148,18 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         }
     }
 
+    // MARK: - Message parsing
+
+    private func parseID(_ raw: Any?) -> Int? {
+        if let number = raw as? NSNumber {
+            return number.intValue
+        }
+        if let intValue = raw as? Int {
+            return intValue
+        }
+        return nil
+    }
+
     // MARK: - Access control
 
     private func isValidDocumentID(_ doc: String) -> Bool {
@@ -153,6 +170,21 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             let isLowerHex = byte >= 97 && byte <= 102
             let isUpperHex = byte >= 65 && byte <= 70
             if !isDigit && !isLowerHex && !isUpperHex {
+                return false
+            }
+        }
+        return true
+    }
+
+    private func isValidFrameName(_ frame: String) -> Bool {
+        let prefix = "hemocione-frame-"
+        guard frame.hasPrefix(prefix) else { return false }
+        let suffix = Array(frame.dropFirst(prefix.count).utf8)
+        guard suffix.count == 16 else { return false }
+        for byte in suffix {
+            let isDigit = byte >= 48 && byte <= 57
+            let isLowerHex = byte >= 97 && byte <= 102
+            if !isDigit && !isLowerHex {
                 return false
             }
         }
@@ -249,11 +281,13 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         @unknown default:
             state = "prompt"
         }
-        let payload: [String: Any] = ["state": state]
-        guard let json = jsonString(for: payload),
-              let docJSON = jsonFragment(doc) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(id), \(json))"
-        evaluate(js, in: frameInfo)
+        deliver(
+            doc: doc,
+            frameInfo: frameInfo,
+            type: "resolve",
+            id: id,
+            payload: ["state": state]
+        )
     }
 
     private func clearWatch(doc: String, id: Int) {
@@ -261,7 +295,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         updateLocationUpdates()
     }
 
-    private func clearAll(doc: String) {
+    private func dropDocument(_ doc: String) {
         for request in pendingCurrent where request.doc == doc {
             cancelledCurrent.insert(RequestKey(doc: doc, id: request.id))
         }
@@ -332,7 +366,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     // MARK: - Active frame check
 
-    private func verifyActiveFrame(origin: String, completion: @escaping (Bool) -> Void) {
+    private func verifyActiveFrame(origin: String, frame: String, completion: @escaping (Bool) -> Void) {
         let done: (Bool) -> Void = { active in
             if Thread.isMainThread {
                 completion(active)
@@ -343,7 +377,8 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             }
         }
 
-        guard let originJSON = jsonFragment(origin) else {
+        guard let originJSON = jsonFragment(origin),
+              let frameJSON = jsonFragment(frame) else {
             done(false)
             return
         }
@@ -351,10 +386,14 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         let js = """
         (function() {
             var origin = \(originJSON);
+            var frame = \(frameJSON);
             try {
                 var iframes = document.querySelectorAll('iframe');
                 for (var i = 0; i < iframes.length; i++) {
                     var iframe = iframes[i];
+                    if (iframe.name !== frame) {
+                        continue;
+                    }
                     var frameOrigin = null;
                     try {
                         frameOrigin = new URL(iframe.src, location.href).origin;
@@ -501,7 +540,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     private func deliverCurrent(_ request: CurrentRequest, location: CLLocation) {
         let key = RequestKey(doc: request.doc, id: request.id)
         inFlightCurrent.insert(key)
-        verifyActiveFrame(origin: request.origin) { [weak self] active in
+        verifyActiveFrame(origin: request.origin, frame: request.frame) { [weak self] active in
             guard let self = self else { return }
             self.inFlightCurrent.remove(key)
             let wasCancelled = self.cancelledCurrent.remove(key) != nil
@@ -511,7 +550,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     }
 
     private func deliverWatch(_ watch: WatchRequest, location: CLLocation) {
-        verifyActiveFrame(origin: watch.origin) { [weak self] active in
+        verifyActiveFrame(origin: watch.origin, frame: watch.frame) { [weak self] active in
             guard let self = self else { return }
             guard self.watches.contains(where: { $0.doc == watch.doc && $0.id == watch.id }) else {
                 return
@@ -526,41 +565,72 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     }
 
     private func resolve(request: CurrentRequest, location: CLLocation) {
-        guard let payload = positionPayload(location),
-              let docJSON = jsonFragment(request.doc) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(request.id), \(payload))"
-        evaluate(js, in: request.frameInfo)
+        deliver(
+            doc: request.doc,
+            frameInfo: request.frameInfo,
+            type: "resolve",
+            id: request.id,
+            payload: positionPayload(location)
+        )
     }
 
     private func resolveWatch(_ watch: WatchRequest, location: CLLocation) {
-        guard let payload = positionPayload(location),
-              let docJSON = jsonFragment(watch.doc) else { return }
-        let js = "window.__hemocioneGeolocation.resolve(\(docJSON), \(watch.id), \(payload))"
-        evaluate(js, in: watch.frameInfo) { [weak self] in
+        deliver(
+            doc: watch.doc,
+            frameInfo: watch.frameInfo,
+            type: "resolve",
+            id: watch.id,
+            payload: positionPayload(location)
+        ) { [weak self] in
             guard let self = self else { return }
-            self.watches.removeAll { $0.doc == watch.doc && $0.id == watch.id }
-            self.updateLocationUpdates()
+            self.clearWatch(doc: watch.doc, id: watch.id)
         }
     }
 
     private func reject(doc: String, id: Int, frameInfo: WKFrameInfo, code: Int, message: String) {
-        let payload: [String: Any] = [
-            "code": code,
-            "message": message
-        ]
-        guard let json = jsonString(for: payload),
-              let docJSON = jsonFragment(doc) else { return }
-        let js = "window.__hemocioneGeolocation.reject(\(docJSON), \(id), \(json))"
-        evaluate(js, in: frameInfo)
+        deliver(
+            doc: doc,
+            frameInfo: frameInfo,
+            type: "reject",
+            id: id,
+            payload: [
+                "code": code,
+                "message": message
+            ]
+        )
     }
 
     private func acquiring(doc: String, id: Int, frameInfo: WKFrameInfo) {
-        guard let docJSON = jsonFragment(doc) else { return }
-        let js = "window.__hemocioneGeolocation.acquiring(\(docJSON), \(id))"
-        evaluate(js, in: frameInfo)
+        deliver(doc: doc, frameInfo: frameInfo, type: "acquiring", id: id, payload: NSNull()) { [weak self] in
+            guard let self = self else { return }
+            self.cancelPending(doc: doc, id: id)
+        }
     }
 
-    private func positionPayload(_ location: CLLocation) -> String? {
+    private func deliver(
+        doc: String,
+        frameInfo: WKFrameInfo,
+        type: String,
+        id: Int,
+        payload: Any,
+        onFailure: (() -> Void)? = nil
+    ) {
+        let message: [String: Any] = [
+            "type": type,
+            "id": id,
+            "payload": payload
+        ]
+        guard let messageJSON = jsonString(for: message),
+              let messageJSONFragment = jsonFragment(messageJSON),
+              let docJSON = jsonFragment(doc) else {
+            onFailure?()
+            return
+        }
+        let js = "window.__hemocioneGeolocationDeliver(\(docJSON), \(messageJSONFragment))"
+        evaluate(js, in: frameInfo, onFailure: onFailure)
+    }
+
+    private func positionPayload(_ location: CLLocation) -> [String: Any] {
         let verticalAccuracy = location.verticalAccuracy
         let hasAltitude = verticalAccuracy >= 0
         let altitude: Any = hasAltitude ? location.altitude : NSNull()
@@ -577,11 +647,10 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             "heading": heading,
             "speed": speed
         ]
-        let payload: [String: Any] = [
+        return [
             "coords": coords,
             "timestamp": Int(location.timestamp.timeIntervalSince1970 * 1000)
         ]
-        return jsonString(for: payload)
     }
 
     private func jsonString(for object: [String: Any]) -> String? {
@@ -607,7 +676,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 onFailure?()
                 return
             }
-            webView.evaluateJavaScript(js, in: frameInfo, in: .page) { result in
+            webView.evaluateJavaScript(js, in: frameInfo, in: Self.contentWorld) { result in
                 if case .failure = result {
                     DispatchQueue.main.async {
                         onFailure?()

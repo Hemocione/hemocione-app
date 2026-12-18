@@ -19,14 +19,30 @@ class MainViewController: CAPBridgeViewController {
             let userScript = WKUserScript(
                 source: source,
                 injectionTime: .atDocumentStart,
-                forMainFrameOnly: false
+                forMainFrameOnly: false,
+                in: .page
             )
             contentController.addUserScript(userScript)
         }
 
-        contentController.removeScriptMessageHandler(forName: "hemocioneGeolocation")
+        if let scriptURL = Bundle.main.url(forResource: "GeolocationBridgeIsolated", withExtension: "js"),
+           let source = try? String(contentsOf: scriptURL, encoding: .utf8) {
+            let userScript = WKUserScript(
+                source: source,
+                injectionTime: .atDocumentStart,
+                forMainFrameOnly: false,
+                in: GeolocationBridge.contentWorld
+            )
+            contentController.addUserScript(userScript)
+        }
+
+        contentController.removeScriptMessageHandler(
+            forName: "hemocioneGeolocation",
+            contentWorld: GeolocationBridge.contentWorld
+        )
         contentController.add(
             WeakScriptMessageHandler(target: geolocationBridge),
+            contentWorld: GeolocationBridge.contentWorld,
             name: "hemocioneGeolocation"
         )
     }

@@ -13,6 +13,7 @@
 		B7E4C1A2D3F4051627384951 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384950 /* MainViewController.swift */; };
 		B7E4C1A2D3F4051627384953 /* GeolocationBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */; };
 		B7E4C1A2D3F4051627384955 /* GeolocationBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */; };
+		B7E4C1A2D3F4051627384957 /* GeolocationBridgeIsolated.js in Resources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */; };
 		504EC30D1FED79650016851F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30B1FED79650016851F /* Main.storyboard */; };
 		504EC30F1FED79650016851F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
@@ -57,6 +58,7 @@
 		B7E4C1A2D3F4051627384950 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeolocationBridge.swift; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GeolocationBridge.js; sourceTree = "<group>"; };
+		B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GeolocationBridgeIsolated.js; sourceTree = "<group>"; };
 		504EC30C1FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
 		504EC30E1FED79650016851F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		504EC3111FED79650016851F /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
@@ -131,6 +133,7 @@
 				B7E4C1A2D3F4051627384950 /* MainViewController.swift */,
 				B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */,
 				B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */,
+				B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -253,6 +256,7 @@
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				B7E4C1A2D3F4051627384955 /* GeolocationBridge.js in Resources */,
+				B7E4C1A2D3F4051627384957 /* GeolocationBridgeIsolated.js in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 			);
