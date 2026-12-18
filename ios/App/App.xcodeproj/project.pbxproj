@@ -12,6 +12,7 @@
 		504EC3081FED79650016851F /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 504EC3071FED79650016851F /* AppDelegate.swift */; };
 		B7E4C1A2D3F4051627384951 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384950 /* MainViewController.swift */; };
 		B7E4C1A2D3F4051627384953 /* GeolocationBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */; };
+		B7E4C1A2D3F4051627384958 /* LocationUpdatePolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384959 /* LocationUpdatePolicy.swift */; };
 		B7E4C1A2D3F4051627384955 /* GeolocationBridge.js in Resources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */; };
 		B7E4C1A2D3F4051627384957 /* GeolocationBridgeIsolated.js in Resources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */; };
 		B7E4C1A2D3F40516273849A3 /* GeolocationFramesObserver.js in Resources */ = {isa = PBXBuildFile; fileRef = B7E4C1A2D3F40516273849A2 /* GeolocationFramesObserver.js */; };
@@ -59,6 +60,7 @@
 		504EC3071FED79650016851F /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384950 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeolocationBridge.swift; sourceTree = "<group>"; };
+		B7E4C1A2D3F4051627384959 /* LocationUpdatePolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationUpdatePolicy.swift; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GeolocationBridge.js; sourceTree = "<group>"; };
 		B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GeolocationBridgeIsolated.js; sourceTree = "<group>"; };
 		B7E4C1A2D3F40516273849A2 /* GeolocationFramesObserver.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = GeolocationFramesObserver.js; sourceTree = "<group>"; };
@@ -136,6 +138,7 @@
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				B7E4C1A2D3F4051627384950 /* MainViewController.swift */,
 				B7E4C1A2D3F4051627384952 /* GeolocationBridge.swift */,
+				B7E4C1A2D3F4051627384959 /* LocationUpdatePolicy.swift */,
 				B7E4C1A2D3F4051627384954 /* GeolocationBridge.js */,
 				B7E4C1A2D3F4051627384956 /* GeolocationBridgeIsolated.js */,
 				B7E4C1A2D3F40516273849A2 /* GeolocationFramesObserver.js */,
@@ -345,6 +348,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				B7E4C1A2D3F4051627384951 /* MainViewController.swift in Sources */,
 				B7E4C1A2D3F4051627384953 /* GeolocationBridge.swift in Sources */,
+				B7E4C1A2D3F4051627384958 /* LocationUpdatePolicy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

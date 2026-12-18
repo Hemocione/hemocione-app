@@ -225,10 +225,6 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             for watch in droppedWatches {
                 self.reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 2, message: "Frame not active")
             }
-            if self.pendingCurrent.isEmpty && self.isRequestingLocation && self.watches.isEmpty {
-                // stopUpdatingLocation also cancels a one-shot requestLocation.
-                self.isRequestingLocation = false
-            }
             self.updateLocationUpdates()
             completion(droppedCurrent.count, droppedWatches.count)
         }
@@ -446,10 +442,18 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     private func updateLocationUpdates() {
         updateAccuracy()
-        if watches.isEmpty {
-            locationManager.stopUpdatingLocation()
-        } else if isAuthorized {
+        switch decide(
+            watchCount: watches.count,
+            pendingCurrentCount: pendingCurrent.count,
+            authorized: isAuthorized
+        ) {
+        case .startContinuous:
             locationManager.startUpdatingLocation()
+        case .waitForAuthorization, .keepOneShot:
+            break
+        case .stopAll:
+            locationManager.stopUpdatingLocation()
+            isRequestingLocation = false
         }
     }
 
@@ -574,6 +578,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         for watch in activeWatches {
             deliverWatch(watch, location: location)
         }
+        updateLocationUpdates()
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
