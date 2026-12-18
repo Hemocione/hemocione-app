@@ -88,7 +88,13 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
         switch action {
         case "clearAll":
-            dropDocument(doc)
+            let removed = dropDocument(doc)
+            NSLog(
+                "[hemocione-geo] clearAll doc=%@ removed current=%d watches=%d",
+                Self.shortDoc(doc),
+                removed.current,
+                removed.watches
+            )
         case "staleDelivery":
             guard let staleDoc = body["staleDoc"] as? String,
                   isValidDocumentID(staleDoc) else { return }
@@ -120,6 +126,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
                     return
                 }
+                NSLog("[hemocione-geo] request accepted action=%@ doc=%@ id=%d", action, Self.shortDoc(doc), id)
                 self.handleGetCurrentPosition(request)
             }
         case "watchPosition":
@@ -140,6 +147,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
                     return
                 }
+                NSLog("[hemocione-geo] request accepted action=%@ doc=%@ id=%d", action, Self.shortDoc(doc), id)
                 self.handleWatchPosition(request)
             }
         case "permissionState":
@@ -301,7 +309,11 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         updateLocationUpdates()
     }
 
-    private func dropDocument(_ doc: String) {
+    private func dropDocument(_ doc: String) -> (current: Int, watches: Int) {
+        let currentKeys = Set(pendingCurrent.filter { $0.doc == doc }.map { RequestKey(doc: $0.doc, id: $0.id) })
+            .union(inFlightCurrent.filter { $0.doc == doc })
+        let watchCount = watches.filter { $0.doc == doc }.count
+
         for request in pendingCurrent where request.doc == doc {
             cancelledCurrent.insert(RequestKey(doc: doc, id: request.id))
         }
@@ -312,6 +324,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         watches.removeAll { $0.doc == doc }
         inFlightCurrent = inFlightCurrent.filter { $0.doc != doc }
         updateLocationUpdates()
+        return (current: currentKeys.count, watches: watchCount)
     }
 
     private func cancelPending(doc: String, id: Int) {
@@ -699,6 +712,8 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                     DispatchQueue.main.async {
                         onFailure?()
                     }
+                } else {
+                    NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
                 }
             }
         }
