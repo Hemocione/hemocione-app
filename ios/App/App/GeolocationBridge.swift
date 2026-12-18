@@ -700,7 +700,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     }
 
     private func evaluate(_ js: String, in frameInfo: WKFrameInfo, doc: String, id: Int, onFailure: (() -> Void)? = nil) {
-        let run = { [weak self] in
+        let run: () -> Void = { [weak self] in
             guard let self = self, let webView = self.webView else {
                 NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, "webview unavailable")
                 onFailure?()
@@ -714,7 +714,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                         onFailure?()
                     }
                 case .success(_):
-                    NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
+                    self.logDelivered(type: type, doc: doc, id: id)
                 }
             }
         }
@@ -724,5 +724,9 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         } else {
             DispatchQueue.main.async(execute: run)
         }
+    }
+
+    private func logDelivered(type: String, doc: String, id: Int) {
+        NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
     }
 }
