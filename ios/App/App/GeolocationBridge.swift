@@ -50,7 +50,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     private var inFlightCurrent: Set<RequestKey> = []
     private var cancelledCurrent: Set<RequestKey> = []
     private var lastLocation: CLLocation?
-    private var isRequestingLocation = false
+    private lazy var acquisition = LocationAcquisition(manager: locationManager)
 
     private var isAuthorized: Bool {
         let status = locationManager.authorizationStatus
@@ -225,7 +225,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             for watch in droppedWatches {
                 self.reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 2, message: "Frame not active")
             }
-            self.updateLocationUpdates()
+            self.syncAcquisition()
             completion(droppedCurrent.count, droppedWatches.count)
         }
     }
@@ -348,8 +348,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "User denied Geolocation")
         case .authorizedWhenInUse, .authorizedAlways:
             watches.append(request)
-            updateAccuracy()
-            locationManager.startUpdatingLocation()
+            syncAcquisition()
         @unknown default:
             reject(doc: doc, id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
         }
@@ -378,7 +377,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
     private func clearWatch(doc: String, id: Int) {
         watches.removeAll { $0.doc == doc && $0.id == id }
-        updateLocationUpdates()
+        syncAcquisition()
     }
 
     private func dropDocument(_ doc: String) -> (current: Int, watches: Int) {
@@ -395,7 +394,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         pendingCurrent.removeAll { $0.doc == doc }
         watches.removeAll { $0.doc == doc }
         inFlightCurrent = inFlightCurrent.filter { $0.doc != doc }
-        updateLocationUpdates()
+        syncAcquisition()
         return (current: currentKeys.count, watches: watchCount)
     }
 
@@ -407,7 +406,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         if wasTracked {
             cancelledCurrent.insert(key)
         }
-        updateAccuracy()
+        syncAcquisition()
     }
 
     private func scheduleCurrentRequests() {
@@ -427,40 +426,28 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             pendingCurrent = remaining
         }
 
-        guard !pendingCurrent.isEmpty else { return }
-        updateAccuracy()
+        guard !pendingCurrent.isEmpty else {
+            syncAcquisition()
+            return
+        }
         for index in pendingCurrent.indices where !pendingCurrent[index].acquisitionStarted {
             pendingCurrent[index].acquisitionStarted = true
             let request = pendingCurrent[index]
             acquiring(doc: request.doc, id: request.id, frameInfo: request.frameInfo)
         }
-        if !isRequestingLocation {
-            isRequestingLocation = true
-            locationManager.requestLocation()
-        }
+        syncAcquisition()
     }
 
-    private func updateLocationUpdates() {
-        updateAccuracy()
-        switch decide(
-            watchCount: watches.count,
-            pendingCurrentCount: pendingCurrent.count,
-            authorized: isAuthorized
-        ) {
-        case .startContinuous:
-            locationManager.startUpdatingLocation()
-        case .waitForAuthorization, .keepOneShot:
-            break
-        case .stopAll:
-            locationManager.stopUpdatingLocation()
-            isRequestingLocation = false
-        }
-    }
-
-    private func updateAccuracy() {
+    /// The single place that turns pending requests and watches into Core Location calls.
+    private func syncAcquisition() {
         let highAccuracy = pendingCurrent.contains { $0.enableHighAccuracy }
             || watches.contains { $0.enableHighAccuracy }
-        locationManager.desiredAccuracy = highAccuracy ? kCLLocationAccuracyBest : kCLLocationAccuracyHundredMeters
+        acquisition.sync(
+            watchCount: watches.count,
+            pendingCurrentCount: pendingCurrent.count,
+            authorized: isAuthorized,
+            highAccuracy: highAccuracy
+        )
     }
 
     // MARK: - Active frame check
@@ -539,10 +526,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 if !self.pendingCurrent.isEmpty {
                     self.scheduleCurrentRequests()
                 }
-                if !self.watches.isEmpty {
-                    self.updateAccuracy()
-                    self.locationManager.startUpdatingLocation()
-                }
+                self.syncAcquisition()
             }
         case .denied, .restricted:
             let pending = pendingCurrent
@@ -555,7 +539,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             for watch in pendingWatches {
                 reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: 1, message: "User denied Geolocation")
             }
-            manager.stopUpdatingLocation()
+            syncAcquisition()
         case .notDetermined:
             break
         @unknown default:
@@ -569,7 +553,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
         let pending = pendingCurrent
         pendingCurrent.removeAll()
-        isRequestingLocation = false
+        acquisition.locationArrived()
         for request in pending {
             deliverCurrent(request, location: location)
         }
@@ -578,7 +562,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         for watch in activeWatches {
             deliverWatch(watch, location: location)
         }
-        updateLocationUpdates()
+        syncAcquisition()
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
@@ -600,7 +584,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
 
         let pending = pendingCurrent
         pendingCurrent.removeAll()
-        isRequestingLocation = false
+        acquisition.acquisitionFailed()
         for request in pending {
             reject(doc: request.doc, id: request.id, frameInfo: request.frameInfo, code: code, message: message)
         }
@@ -611,8 +595,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             reject(doc: watch.doc, id: watch.id, frameInfo: watch.frameInfo, code: code, message: message)
         }
 
-        manager.stopUpdatingLocation()
-        updateAccuracy()
+        syncAcquisition()
     }
 
     // MARK: - Responses
@@ -646,7 +629,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             guard active else {
                 NSLog("[hemocione-geo] frame not active at delivery, dropped doc=%@ id=%d", Self.shortDoc(watch.doc), watch.id)
                 self.watches.removeAll { $0.doc == watch.doc && $0.id == watch.id }
-                self.updateLocationUpdates()
+                self.syncAcquisition()
                 return
             }
             self.resolveWatch(watch, location: location)
