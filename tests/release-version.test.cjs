@@ -20,15 +20,15 @@ const pbxproj = fs.readFileSync(
 
 const count = (source, pattern) => (source.match(pattern) || []).length;
 
-test("a versão do release é 0.5.0 nos dois projetos", () => {
-  assert.equal(packageJson.version, "0.5.0");
-  assert.match(gradle, /^\s*versionCode 10$/m);
-  assert.match(gradle, /^\s*versionName "0\.5\.0"$/m);
+test("a versão do release é 0.5.1 nos dois projetos", () => {
+  assert.equal(packageJson.version, "0.5.1");
+  assert.match(gradle, /^\s*versionCode 11$/m);
+  assert.match(gradle, /^\s*versionName "0\.5\.1"$/m);
 });
 
-test("o iOS tem 4 MARKETING_VERSION 0.5.0 e 4 CURRENT_PROJECT_VERSION 7", () => {
-  assert.equal(count(pbxproj, /MARKETING_VERSION = 0\.5\.0;/g), 4);
-  assert.equal(count(pbxproj, /CURRENT_PROJECT_VERSION = 7;/g), 4);
-  assert.equal(count(pbxproj, /MARKETING_VERSION = 0\.4\.2;/g), 0);
-  assert.equal(count(pbxproj, /CURRENT_PROJECT_VERSION = 6;/g), 0);
+test("o iOS tem 4 MARKETING_VERSION 0.5.1 e 4 CURRENT_PROJECT_VERSION 8", () => {
+  assert.equal(count(pbxproj, /MARKETING_VERSION = 0\.5\.1;/g), 4);
+  assert.equal(count(pbxproj, /CURRENT_PROJECT_VERSION = 8;/g), 4);
+  assert.equal(count(pbxproj, /MARKETING_VERSION = 0\.5\.0;/g), 0);
+  assert.equal(count(pbxproj, /CURRENT_PROJECT_VERSION = 7;/g), 0);
 });
