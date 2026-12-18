@@ -18,6 +18,12 @@ Itens de débito técnico identificados durante releases que ficaram para o pró
 
 ## Histórico
 
+### v0.5.1 — (em preparo)
+
+- **Conteúdo:** ponte nativa de geolocalização no iOS (`ios/App/App/GeolocationBridge.js`, `GeolocationBridge.swift` e `MainViewController.swift`): o WKWebView mostrava "localhost" porque o app roda em `capacitor://localhost`; a ponte responde só a iframes de `https://ondedoar.hemocione.com.br` e `https://copa.hemocione.com.br`. Android sem mudança: já usa o diálogo nativo com o nome do app. Chip de conquistas (#118). Notas em `docs/release-notes/0.5.1.md`.
+- **Teste:** (a preencher)
+- **Status:** (a preencher)
+
 ### v0.5.0 — 2026-12-11
 
 - **Conteúdo:** redesenho do app (PRs #111-#114, o fix de alinhamento da Conta, o ajuste dos rótulos da barra e o fix da rolagem horizontal da gaveta "Mais"). Notas em `docs/release-notes/0.5.0.md`.
