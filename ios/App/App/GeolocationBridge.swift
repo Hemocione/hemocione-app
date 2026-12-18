@@ -91,6 +91,9 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             guard let id = id else { return }
             let options = parseOptions(body["options"])
             handleWatchPosition(id: id, frameInfo: frameInfo, frameKey: frameKey, options: options)
+        case "permissionState":
+            guard let id = id else { return }
+            handlePermissionState(id: id, frameInfo: frameInfo)
         default:
             return
         }
@@ -181,6 +184,24 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         @unknown default:
             reject(id: id, frameInfo: frameInfo, code: 2, message: "Position unavailable")
         }
+    }
+
+    private func handlePermissionState(id: Int, frameInfo: WKFrameInfo) {
+        let state: String
+        switch locationManager.authorizationStatus {
+        case .notDetermined:
+            state = "prompt"
+        case .denied, .restricted:
+            state = "denied"
+        case .authorizedWhenInUse, .authorizedAlways:
+            state = "granted"
+        @unknown default:
+            state = "prompt"
+        }
+        let payload: [String: Any] = ["state": state]
+        guard let json = jsonString(for: payload) else { return }
+        let js = "window.__hemocioneGeolocation.resolve(\(id), \(json))"
+        evaluate(js, in: frameInfo)
     }
 
     private func clearWatch(id: Int, frameKey: String) {
