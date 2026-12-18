@@ -116,6 +116,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             verifyActiveFrame(origin: origin, frame: frame) { [weak self] active in
                 guard let self = self else { return }
                 guard active else {
+                    NSLog("[hemocione-geo] frame not active at request, dropped doc=%@ id=%d", Self.shortDoc(doc), id)
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
                     return
                 }
@@ -135,6 +136,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             verifyActiveFrame(origin: origin, frame: frame) { [weak self] active in
                 guard let self = self else { return }
                 guard active else {
+                    NSLog("[hemocione-geo] frame not active at request, dropped doc=%@ id=%d", Self.shortDoc(doc), id)
                     self.reject(doc: doc, id: id, frameInfo: frameInfo, code: 1, message: "Frame not active")
                     return
                 }
@@ -149,6 +151,10 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
     }
 
     // MARK: - Message parsing
+
+    private static func shortDoc(_ doc: String) -> String {
+        return String(doc.prefix(6))
+    }
 
     private func parseID(_ raw: Any?) -> Int? {
         if let number = raw as? NSNumber {
@@ -544,7 +550,14 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             guard let self = self else { return }
             self.inFlightCurrent.remove(key)
             let wasCancelled = self.cancelledCurrent.remove(key) != nil
-            guard active, !wasCancelled else { return }
+            guard !wasCancelled else {
+                NSLog("[hemocione-geo] delivery dropped, cancelled doc=%@ id=%d", Self.shortDoc(request.doc), request.id)
+                return
+            }
+            guard active else {
+                NSLog("[hemocione-geo] frame not active at delivery, dropped doc=%@ id=%d", Self.shortDoc(request.doc), request.id)
+                return
+            }
             self.resolve(request: request, location: location)
         }
     }
@@ -553,9 +566,11 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         verifyActiveFrame(origin: watch.origin, frame: watch.frame) { [weak self] active in
             guard let self = self else { return }
             guard self.watches.contains(where: { $0.doc == watch.doc && $0.id == watch.id }) else {
+                NSLog("[hemocione-geo] delivery dropped, watch removed doc=%@ id=%d", Self.shortDoc(watch.doc), watch.id)
                 return
             }
             guard active else {
+                NSLog("[hemocione-geo] frame not active at delivery, dropped doc=%@ id=%d", Self.shortDoc(watch.doc), watch.id)
                 self.watches.removeAll { $0.doc == watch.doc && $0.id == watch.id }
                 self.updateLocationUpdates()
                 return
@@ -623,11 +638,12 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         guard let messageJSON = jsonString(for: message),
               let messageJSONFragment = jsonFragment(messageJSON),
               let docJSON = jsonFragment(doc) else {
+            NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, "json encoding failed")
             onFailure?()
             return
         }
         let js = "window.__hemocioneGeolocationDeliver(\(docJSON), \(messageJSONFragment))"
-        evaluate(js, in: frameInfo, onFailure: onFailure)
+        evaluate(js, in: frameInfo, doc: doc, id: id, onFailure: onFailure)
     }
 
     private func positionPayload(_ location: CLLocation) -> [String: Any] {
@@ -670,14 +686,16 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         return string
     }
 
-    private func evaluate(_ js: String, in frameInfo: WKFrameInfo, onFailure: (() -> Void)? = nil) {
+    private func evaluate(_ js: String, in frameInfo: WKFrameInfo, doc: String, id: Int, onFailure: (() -> Void)? = nil) {
         let run = { [weak self] in
             guard let self = self, let webView = self.webView else {
+                NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, "webview unavailable")
                 onFailure?()
                 return
             }
             webView.evaluateJavaScript(js, in: frameInfo, in: Self.contentWorld) { result in
-                if case .failure = result {
+                if case .failure(let error) = result {
+                    NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, error.localizedDescription)
                     DispatchQueue.main.async {
                         onFailure?()
                     }
