@@ -656,7 +656,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
             return
         }
         let js = "window.__hemocioneGeolocationDeliver(\(docJSON), \(messageJSONFragment))"
-        evaluate(js, in: frameInfo, doc: doc, id: id, onFailure: onFailure)
+        evaluate(js, in: frameInfo, doc: doc, id: id, type: type, onFailure: onFailure)
     }
 
     private func positionPayload(_ location: CLLocation) -> [String: Any] {
@@ -699,7 +699,14 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         return string
     }
 
-    private func evaluate(_ js: String, in frameInfo: WKFrameInfo, doc: String, id: Int, onFailure: (() -> Void)? = nil) {
+    private func evaluate(
+        _ js: String,
+        in frameInfo: WKFrameInfo,
+        doc: String,
+        id: Int,
+        type: String,
+        onFailure: (() -> Void)? = nil
+    ) {
         let run: () -> Void = { [weak self] in
             guard let self = self, let webView = self.webView else {
                 NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, "webview unavailable")
