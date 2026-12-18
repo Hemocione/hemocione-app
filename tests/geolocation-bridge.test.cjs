@@ -12,7 +12,11 @@ const source = fs.readFileSync(
 function page(origin, withHandler = true, iframe = true) {
   const messages = [];
   const original = { original: true };
-  const navigator = { geolocation: original };
+  const originalQuery = async (descriptor) => ({ originalQuery: descriptor.name });
+  const navigator = {
+    geolocation: original,
+    permissions: { query: originalQuery },
+  };
   const listeners = {};
   const window = {
     location: { origin },
@@ -28,7 +32,7 @@ function page(origin, withHandler = true, iframe = true) {
     };
   }
   const context = vm.createContext({ window, navigator, setTimeout, clearTimeout });
-  return { context, window, navigator, original, messages, listeners };
+  return { context, window, navigator, original, originalQuery, messages, listeners };
 }
 
 test("does not install outside allowed hosts or without native handler", () => {
@@ -123,4 +127,66 @@ test("pagehide clears native state and repeated script injection is idempotent",
   assert.equal(result.ok, true);
   p.listeners.pagehide();
   assert.equal(p.messages[1].action, "clearAll");
+});
+
+test("geolocation permission query posts to native and resolves with its state", async () => {
+  const p = page("https://ondedoar.hemocione.com.br");
+  vm.runInContext(source, p.context);
+  const resultPromise = p.navigator.permissions.query({ name: "geolocation" });
+  const message = p.messages[0];
+  assert.equal(message.action, "permissionState");
+  assert.equal(typeof message.id, "number");
+  p.window.__hemocioneGeolocation.resolve(message.id, { state: "prompt" });
+  const result = await resultPromise;
+  assert.equal(result.name, "geolocation");
+  assert.equal(result.state, "prompt");
+  assert.equal(result.onchange, null);
+  assert.equal(typeof result.addEventListener, "function");
+  assert.equal(typeof result.removeEventListener, "function");
+});
+
+test("position resolution grants permission and dispatches change events", async () => {
+  const p = page("https://ondedoar.hemocione.com.br");
+  vm.runInContext(source, p.context);
+  const statusPromise = p.navigator.permissions.query({ name: "geolocation" });
+  p.window.__hemocioneGeolocation.resolve(p.messages[0].id, { state: "prompt" });
+  const status = await statusPromise;
+  const events = [];
+  status.onchange = (event) => events.push(["onchange", event.type]);
+  status.addEventListener("change", (event) => events.push(["listener", event.type]));
+  p.navigator.geolocation.getCurrentPosition(() => {});
+  p.window.__hemocioneGeolocation.resolve(p.messages[1].id, { coords: {} });
+  assert.equal(status.state, "granted");
+  assert.deepEqual(events, [["onchange", "change"], ["listener", "change"]]);
+});
+
+test("permission denial updates status and dispatches change events", async () => {
+  const p = page("https://ondedoar.hemocione.com.br");
+  vm.runInContext(source, p.context);
+  const statusPromise = p.navigator.permissions.query({ name: "geolocation" });
+  p.window.__hemocioneGeolocation.resolve(p.messages[0].id, { state: "prompt" });
+  const status = await statusPromise;
+  let changes = 0;
+  status.onchange = () => changes++;
+  status.addEventListener("change", () => changes++);
+  p.navigator.geolocation.getCurrentPosition(null, () => {});
+  p.window.__hemocioneGeolocation.reject(p.messages[1].id, { code: 1, message: "denied" });
+  assert.equal(status.state, "denied");
+  assert.equal(changes, 2);
+});
+
+test("permission query delegates other names to the original query", async () => {
+  const p = page("https://ondedoar.hemocione.com.br");
+  vm.runInContext(source, p.context);
+  const result = await p.navigator.permissions.query({ name: "notifications" });
+  assert.deepEqual(result, { originalQuery: "notifications" });
+  assert.deepEqual(p.messages, []);
+});
+
+test("disallowed frame preserves the original permissions object", () => {
+  const p = page("https://example.com");
+  const originalPermissions = p.navigator.permissions;
+  vm.runInContext(source, p.context);
+  assert.equal(p.navigator.permissions, originalPermissions);
+  assert.equal(p.navigator.permissions.query, p.originalQuery);
 });

@@ -22,6 +22,70 @@
   window.__hemocioneGeolocationBridgeInstalled = true;
   var nextId = 1;
   var requests = Object.create(null);
+  var permissionStatuses = [];
+  var originalPermissions = navigator.permissions;
+  var originalPermissionQuery =
+    originalPermissions && typeof originalPermissions.query === "function"
+      ? originalPermissions.query.bind(originalPermissions)
+      : null;
+
+  function updatePermissionState(state) {
+    permissionStatuses.forEach(function (status) {
+      if (status.state === state) return;
+      status.state = state;
+      var event = { type: "change", target: status, currentTarget: status };
+      if (typeof status.onchange === "function") status.onchange.call(status, event);
+      status.listeners.slice().forEach(function (listener) {
+        if (typeof listener === "function") listener.call(status, event);
+        else if (listener && typeof listener.handleEvent === "function") listener.handleEvent(event);
+      });
+    });
+  }
+
+  function createPermissionStatus(state) {
+    var status = {
+      name: "geolocation",
+      state: state,
+      onchange: null,
+      listeners: [],
+      addEventListener: function (type, listener) {
+        if (type === "change" && listener && status.listeners.indexOf(listener) === -1) {
+          status.listeners.push(listener);
+        }
+      },
+      removeEventListener: function (type, listener) {
+        if (type !== "change") return;
+        var index = status.listeners.indexOf(listener);
+        if (index !== -1) status.listeners.splice(index, 1);
+      },
+    };
+    permissionStatuses.push(status);
+    return status;
+  }
+
+  var permissions = originalPermissions || {};
+  permissions.query = function (descriptor) {
+    if (!descriptor || descriptor.name !== "geolocation") {
+      if (originalPermissionQuery) return originalPermissionQuery(descriptor);
+      return Promise.reject(new TypeError("Permission name is not supported"));
+    }
+    return new Promise(function (resolve, reject) {
+      var id = nextId++;
+      requests[id] = {
+        action: "permissionState",
+        permissionResolve: resolve,
+        permissionReject: reject,
+        timer: null,
+      };
+      post({ action: "permissionState", id: id });
+    });
+  };
+  if (!originalPermissions) {
+    Object.defineProperty(navigator, "permissions", {
+      configurable: true,
+      value: permissions,
+    });
+  }
 
   function post(message) {
     nativeHandler.postMessage(message);
@@ -97,13 +161,25 @@
     resolve: function (id, position) {
       var request = requests[id];
       if (!request) return;
+      if (request.action === "permissionState") {
+        removeRequest(id);
+        request.permissionResolve(createPermissionStatus(position && position.state));
+        return;
+      }
       if (request.action === "getCurrentPosition") removeRequest(id);
+      updatePermissionState("granted");
       if (typeof request.success === "function") request.success(position);
     },
     reject: function (id, payload) {
       var request = requests[id];
       if (!request) return;
+      if (request.action === "permissionState") {
+        removeRequest(id);
+        request.permissionReject(makeError(payload));
+        return;
+      }
       if (request.action === "getCurrentPosition") removeRequest(id);
+      if (payload && payload.code === 1) updatePermissionState("denied");
       if (typeof request.failure === "function") request.failure(makeError(payload));
     },
   };
