@@ -707,15 +707,7 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
                 return
             }
             webView.evaluateJavaScript(js, in: frameInfo, in: Self.contentWorld) { result in
-                switch result {
-                case .failure(let error):
-                    NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, error.localizedDescription)
-                    DispatchQueue.main.async {
-                        onFailure?()
-                    }
-                case .success(_):
-                    self.logDelivered(type: type, doc: doc, id: id)
-                }
+                self.handleEvaluationResult(result, type: type, doc: doc, id: id, onFailure: onFailure)
             }
         }
 
@@ -726,7 +718,21 @@ final class GeolocationBridge: NSObject, WKScriptMessageHandler, CLLocationManag
         }
     }
 
-    private func logDelivered(type: String, doc: String, id: Int) {
-        NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
+    private func handleEvaluationResult(
+        _ result: Result<Any, Error>,
+        type: String,
+        doc: String,
+        id: Int,
+        onFailure: (() -> Void)?
+    ) {
+        switch result {
+        case .failure(let error):
+            NSLog("[hemocione-geo] delivery failed, dropped doc=%@ id=%d error=%@", Self.shortDoc(doc), id, error.localizedDescription)
+            DispatchQueue.main.async {
+                onFailure?()
+            }
+        case .success(_):
+            NSLog("[hemocione-geo] delivered type=%@ doc=%@ id=%d", type, Self.shortDoc(doc), id)
+        }
     }
 }
